@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 16 — مختبر أنظمة التحكم والتغذية الراجعة | Control Systems &amp; Feedback Lab</title>
+<meta name="description" content="مختبر جامعي تفاعلي: استجابة خطوة وCSV، دالة تحويل وRouth، Bode وNyquist وهوامش، محل جذور، PID وضبط FOPDT، فضاء حالة وAckermann — محسوب لحظياً بحدود نموذج موثقة. Interactive university lab: step response with CSV, transfer functions and Routh, Bode/Nyquist margins, root locus, PID with FOPDT tuning, state space and Ackermann — computed live with documented limits.">
+<meta name="author" content="Developer Mortada">
+<meta property="og:title" content="LAB 16 — Control Systems &amp; Feedback Lab">
+<meta property="og:description" content="MURTAZA ENGINEERING &amp; TECHNOLOGY LABS — Developer: MURTAZA">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://murtaza-omr.github.io/lab-control-systems/">
+<style>
+:root{--bg:#050b18;--bg2:#0a1428;--card:#0d1a33;--card2:#101f3d;--ink:#eaf4ff;--mut:#9db8d8;--em:#34ffb2;--ice:#38e1ff;--vio:#8a7dff;--pink:#ff5ea8;--warn:#ffd166;--bad:#ff6b6b;--line:rgba(56,225,255,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(138,125,255,.22),transparent 60%),radial-gradient(1000px 500px at 10% 0%,rgba(52,255,178,.14),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
+a{color:var(--ice)}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 90px;position:relative;z-index:1}
+header.hero{padding:34px 0 10px;text-align:center}
+.kicker{letter-spacing:.22em;font-weight:800;color:var(--em);font-size:.82rem}
+h1{font-size:clamp(1.6rem,5vw,2.9rem);margin:.25em 0 .15em;line-height:1.3}
+.sub{color:var(--mut);max-width:880px;margin:0 auto}
+.dev{font-weight:800;color:var(--ice)}
+nav.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+.btn,button.act{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(56,225,255,.08);color:var(--ink);text-decoration:none;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn:hover,button.act:hover{background:rgba(56,225,255,.18)}
+button.act.primary{background:linear-gradient(90deg,rgba(52,255,178,.25),rgba(56,225,255,.25))}
+.langbar{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.langbar button{min-width:88px}
+.langbar button[aria-pressed="true"]{background:rgba(52,255,178,.28);border-color:var(--em)}
+section{margin-top:34px}
+h2{font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0 0 6px}
+.lead{color:var(--mut);margin:0 0 14px;max-width:940px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;min-height:104px}
+.kpi .kl{color:var(--mut);font-size:.86rem;font-weight:700}
+.kpi .kv{font-size:clamp(1.02rem,4.2vw,1.45rem);font-weight:900;color:var(--em);direction:ltr;text-align:start;unicode-bidi:isolate;word-break:break-word;overflow-wrap:anywhere;line-height:1.3}
+.kpi.warn{border-color:rgba(255,209,102,.75)}.kpi.warn .kv{color:var(--warn)}
+.kpi.bad{border-color:rgba(255,107,107,.8)}.kpi.bad .kv{color:var(--bad)}
+.kpi .ku{color:var(--ice);font-size:.85rem;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid2>*{min-width:0}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px 16px}
+.ctl label{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+.ctl .row{display:flex;align-items:center;gap:8px}
+.ctl input[type=number],.ctl input[type=text]{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem;direction:ltr}
+.ctl select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:6px 8px;font-size:1rem}
+.ctl .unit{color:var(--mut);font-size:.85rem;white-space:nowrap}
+textarea{width:100%;min-height:110px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.results{margin-top:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:320px}
+th,td{padding:8px 10px;border-bottom:1px solid rgba(56,225,255,.16);text-align:start;vertical-align:top}
+th{color:var(--ice)}
+td.v{font-weight:800;color:var(--em);direction:ltr;text-align:end;white-space:nowrap;unicode-bidi:isolate}
+html[dir=ltr] td.v{text-align:right}
+.warnbox{margin-top:12px;display:grid;gap:8px}
+.warn{border:1px solid rgba(255,209,102,.55);background:rgba(255,209,102,.1);color:#ffe9b0;border-radius:12px;padding:10px 12px;font-weight:700}
+.warn.bad{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.1);color:#ffc4c4}
+.warn.ok{border-color:rgba(52,255,178,.5);background:rgba(52,255,178,.08);color:#c9ffe9}
+canvas.plot{width:100%;height:auto;display:block;background:rgba(4,10,26,.65);border:1px solid var(--line);border-radius:16px;direction:ltr}
+.figcap{color:var(--mut);font-size:.9rem;margin-top:6px}
+.eq{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(4,10,26,.6);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.filewrap{position:relative;display:inline-flex}
+.filewrap input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.filewrap input[type=file]:focus-visible+label{outline:3px solid var(--em);outline-offset:2px}
+#eventLog{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}
+#eventLog li{border:1px solid rgba(56,225,255,.18);border-radius:10px;padding:7px 10px;color:var(--mut);font-size:.92rem}
+#eventLog b{color:var(--ice)}
+footer{margin-top:44px;text-align:center;color:var(--mut)}
+footer .card{padding:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Sabouna AI */
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff9a9a,#f43f3f 45%,#b3001b 100%);box-shadow:0 12px 34px rgba(244,63,63,.5);cursor:pointer;z-index:60;padding:0}
+#sabBtn .eye{position:absolute;top:24px;width:13px;height:17px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;width:6px;height:8px;background:#141414;border-radius:50%;left:3.5px;top:4.5px}
+#sabPanel{position:fixed;bottom:96px;inset-inline-end:18px;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 120px));display:none;flex-direction:column;background:linear-gradient(180deg,#12244a,#0a1730);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:61;overflow:hidden}
+#sabPanel.open{display:flex}
+#sabHead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:900}
+#sabHead button{background:none;border:none;color:var(--ink);font-size:1.3rem;cursor:pointer;min-width:44px;min-height:44px}
+#sabMsgs{padding:12px 14px;overflow-y:auto;display:grid;gap:8px;flex:1}
+.msg{border-radius:14px;padding:9px 12px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(56,225,255,.12);justify-self:start}
+.msg.user{background:rgba(52,255,178,.18);justify-self:end}
+#sabQuick{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+#sabQuick button{border:1px solid var(--line);background:rgba(56,225,255,.08);color:var(--ink);border-radius:999px;padding:7px 11px;cursor:pointer;min-height:44px;font-size:.85rem}
+#sabForm{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#sabInput{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#081226;color:var(--ink);padding:8px 10px;font-size:1rem}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}.card{padding:14px}table{min-width:250px}footer a{display:inline-block;padding:8px 2px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — حركة محسوسة فوراً على الهاتف بدون لمس ===== */
+@property --mz-ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes mz-spin{to{--mz-ang:360deg}}
+@keyframes mz-flow{to{background-position:200% 50%}}
+@keyframes mz-glowpulse{0%,100%{box-shadow:0 0 0 1px rgba(56,225,255,.25),0 8px 32px rgba(0,0,0,.35),0 0 22px rgba(52,255,178,.10)}50%{box-shadow:0 0 0 1px rgba(138,125,255,.45),0 8px 32px rgba(0,0,0,.35),0 0 34px rgba(56,225,255,.28)}}
+@keyframes mz-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes mz-pulse-ic{0%,100%{transform:scale(1);filter:drop-shadow(0 0 2px rgba(56,225,255,.4))}50%{transform:scale(1.14);filter:drop-shadow(0 0 9px rgba(52,255,178,.85))}}
+@keyframes mz-shine{0%{transform:translateX(-160%) skewX(-18deg)}55%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mz-kenburns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.12) translate(-1.5%,1.5%)}}
+@keyframes mz-barflow{to{background-position:200% 0}}
+.mz-scene{position:relative;height:300px;max-width:1180px;margin:16px auto 8px;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 160% at 50% 0%,rgba(20,60,110,.55),rgba(4,10,26,.92) 65%);
+ border:1px solid rgba(56,225,255,.35);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 44px rgba(56,225,255,.18),inset 0 0 60px rgba(138,125,255,.12)}
+.mz-scene::before{content:"";position:absolute;inset:-2px;border-radius:28px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--mz-ang),#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:mz-spin 6s linear infinite}
+.mz-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.mz-scene .mz-cap{position:absolute;bottom:12px;inset-inline:0;text-align:center;font-weight:900;letter-spacing:.16em;
+ font-size:.8rem;color:#c9f6ff;text-shadow:0 0 14px rgba(56,225,255,.9);pointer-events:none}
+@media(max-width:640px){.mz-scene{height:270px;margin-inline:10px}}
+h1{background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+ animation:mz-flow 7s linear infinite;filter:drop-shadow(0 0 16px rgba(56,225,255,.35))}
+.card,.kpi,.tile,.panel,.stat,.glass{position:relative;overflow:hidden;animation:mz-glowpulse 4.5s ease-in-out infinite}
+.card:nth-child(3n),.kpi:nth-child(3n){animation-delay:1.2s}.card:nth-child(3n+1),.kpi:nth-child(3n+1){animation-delay:2.4s}
+.card::before,.kpi::before,.panel::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 5s linear infinite}
+.ic,svg.ic,.icon{animation:mz-float 3.6s ease-in-out infinite;transform-origin:center}
+.card .ic,.kpi .ic{animation:mz-pulse-ic 3s ease-in-out infinite}
+h2{position:relative}
+h2::after{content:"";display:block;height:3px;width:min(220px,60%);margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#34ffb2,#38e1ff,#8a7dff,#ff5ea8,#34ffb2);background-size:200% 100%;animation:mz-barflow 4s linear infinite}
+button,.btn,.act{position:relative;overflow:hidden}
+button::after,.btn::after,.act::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation:mz-shine 3.8s ease-in-out infinite}
+img{animation:mz-kenburns 14s ease-in-out infinite alternate}
+.mz-particles{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.55;filter:saturate(1.7) brightness(1.6)}
+@media(prefers-reduced-motion:reduce){.mz-scene::before,h1,.card,.kpi,.tile,.panel,.stat,.glass,.ic,svg.ic,.icon,
+ h2::after,button::after,.btn::after,.act::after,img,.card::before,.kpi::before,.panel::before{animation:none!important}
+ .mz-particles{display:none}}
+
+
+label.ctl{display:block}label.ctl>span:first-child{display:block;font-weight:700;font-size:.92rem;margin-bottom:4px}
+canvas.plot{width:100%;height:auto;display:block;background:rgba(4,10,26,.45);border:1px solid var(--line);border-radius:14px;margin-top:14px}
+.tablewrap{overflow-x:auto}h3{margin:22px 0 8px}
+td.v{white-space:normal!important;overflow-wrap:anywhere}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px}
+.filewrap:focus-within{outline:3px solid var(--em);outline-offset:2px}
+.howto{margin-top:16px}.howto ol{margin:8px 0;padding-inline-start:22px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="kicker">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 16</div>
+<h1 data-ar="مختبر أنظمة التحكم والتغذية الراجعة" data-en="Control Systems &amp; Feedback Lab">مختبر أنظمة التحكم والتغذية الراجعة</h1>
+<p class="sub" data-ar="مختبر جامعي تفاعلي بحسابات حقيقية: استجابة خطوة من الدرجة الثانية مع مقارنة CSV مقاسة، دالة تحويل وأقطاب وRouth–Hurwitz، مخططا Bode وNyquist وهوامش الاستقرار، محلّ الجذور، تحكم PID مع تأخير وتشبع وضبط FOPDT، وفضاء حالة مع قابلية تحكم وملاحظة ووضع أقطاب Ackermann — النماذج خطية تعليمية موسومة وحدودها موثقة، بلا ادعاء قياسات حقيقية." data-en="An interactive university lab with real calculations: second-order step response with measured-CSV comparison, transfer functions with poles and Routh–Hurwitz, Bode and Nyquist plots with stability margins, root locus, PID control with delay, saturation and FOPDT tuning, and state space with controllability, observability and Ackermann pole placement — linear teaching models are labelled, limits documented, and no real measurements are claimed.">مختبر جامعي تفاعلي بحسابات حقيقية: استجابة خطوة من الدرجة الثانية مع مقارنة CSV مقاسة، دالة تحويل وأقطاب وRouth–Hurwitz، مخططا Bode وNyquist وهوامش الاستقرار، محلّ الجذور، تحكم PID مع تأخير وتشبع وضبط FOPDT، وفضاء حالة مع قابلية تحكم وملاحظة ووضع أقطاب Ackermann — النماذج خطية تعليمية موسومة وحدودها موثقة، بلا ادعاء قياسات حقيقية.</p>
+<p class="dev" data-ar="المطور مرتضى / Developer Mortada · Developer: MURTAZA" data-en="Developer Mortada / المطور مرتضى · Developer: MURTAZA">المطور مرتضى / Developer Mortada · Developer: MURTAZA</p>
+<nav class="top" aria-label="Lab sections">
+<a class="btn" href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+<a class="btn" href="#step" data-ar="استجابة الخطوة" data-en="Step response">استجابة الخطوة</a>
+<a class="btn" href="#tf" data-ar="دالة التحويل" data-en="Transfer function">دالة التحويل</a>
+<a class="btn" href="#freq" data-ar="Bode وNyquist" data-en="Bode &amp; Nyquist">Bode وNyquist</a>
+<a class="btn" href="#locus" data-ar="محلّ الجذور" data-en="Root locus">محلّ الجذور</a>
+<a class="btn" href="#pid" data-ar="تحكم PID" data-en="PID control">تحكم PID</a>
+<a class="btn" href="#state" data-ar="فضاء الحالة" data-en="State space">فضاء الحالة</a>
+<a class="btn" href="#theory" data-ar="النظرية والحدود" data-en="Theory &amp; limits">النظرية والحدود</a>
+<a class="btn" href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified platform">المنصة الموحدة</a>
+</nav>
+<div class="langbar" role="group" aria-label="Language">
+<button type="button" class="act" id="langAr" aria-pressed="true">العربية</button>
+<button type="button" class="act" id="langEn" aria-pressed="false">English</button>
+</div>
+</header>
+
+<section id="dashboard">
+<h2 data-ar="لوحة التحكم الحية" data-en="Live dashboard">لوحة التحكم الحية</h2>
+<p class="lead" data-ar="14 مؤشراً محسوباً لحظياً من مدخلات الوحدات الست أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم فوراً. لا أرقام زينة." data-en="14 indicators computed live from the six module inputs below — change any value and the dashboard and charts update instantly. No decorative numbers.">14 مؤشراً محسوباً لحظياً من مدخلات الوحدات الست أدناه — غيّر أي قيمة وستتحدث اللوحة والرسوم فوراً. لا أرقام زينة.</p>
+<div class="kpis" id="kpis"></div>
+<div class="card howto">
+<h3 data-ar="طريقة الاستخدام" data-en="How to use">طريقة الاستخدام</h3>
+<ol>
+<li data-ar="ابدأ من لوحة التحكم: 14 مؤشراً حياً من الوحدات الست." data-en="Start at the dashboard: 14 live indicators from the six modules.">ابدأ من لوحة التحكم: 14 مؤشراً حياً من الوحدات الست.</li>
+<li data-ar="عدّل أي مدخل في أي وحدة وستتحدث النتائج والرسوم واللوحة فوراً." data-en="Edit any input in any module and results, charts and dashboard update instantly.">عدّل أي مدخل في أي وحدة وستتحدث النتائج والرسوم واللوحة فوراً.</li>
+<li data-ar="المعاملات تُكتب من أعلى درجة مفصولة بمسافات (درجة قصوى 8)، مثل 1 7 10 0." data-en="Coefficients are written highest-degree first, space-separated (max degree 8), e.g. 1 7 10 0.">المعاملات تُكتب من أعلى درجة مفصولة بمسافات (درجة قصوى 8)، مثل 1 7 10 0.</li>
+<li data-ar="استورد قياس خطوة CSV ‏t,y في القسم ١، وصدّر النتائج CSV/JSON من اللوحة، واسأل صابونة AI عن بياناتك الحية." data-en="Import a t,y step CSV in section 1, export CSV/JSON from the dashboard, and ask Sabouna AI about your live data.">استورد قياس خطوة CSV ‏t,y في القسم ١، وصدّر النتائج CSV/JSON من اللوحة، واسأل صابونة AI عن بياناتك الحية.</li>
+</ol>
+</div>
+<div class="btnrow">
+<button type="button" class="act primary" id="exportCsv" data-ar="تصدير النتائج CSV" data-en="Export results CSV">تصدير النتائج CSV</button>
+<button type="button" class="act" id="exportJson" data-ar="تصدير النتائج JSON" data-en="Export results JSON">تصدير النتائج JSON</button>
+</div>
+</section>
+
+<section id="step">
+<h2 data-ar="١ · استجابة الخطوة من الدرجة الثانية" data-en="1 · Second-order step response">١ · استجابة الخطوة من الدرجة الثانية</h2>
+<p class="lead" data-ar="G(s)=K·ωn²/(s²+2ζωn·s+ωn²) — تكامل RK4 حقيقي للحالة، ومقاييس تحليلية (تجاوز، زمن ذروة/صعود/استقرار)، واستيراد CSV مقاس t,y لحساب RMSE وMAE وانحياز فعليين مقابل النموذج." data-en="G(s)=K·ωn²/(s²+2ζωn·s+ωn²) — genuine RK4 state integration, analytic metrics (overshoot, peak/rise/settling time), and measured t,y CSV import computing real RMSE, MAE and bias against the model.">G(s)=K·ωn²/(s²+2ζωn·s+ωn²) — تكامل RK4 حقيقي للحالة، ومقاييس تحليلية (تجاوز، زمن ذروة/صعود/استقرار)، واستيراد CSV مقاس t,y لحساب RMSE وMAE وانحياز فعليين مقابل النموذج.</p>
+<div class="card">
+<div class="controls">
+<label class="ctl"><span data-ar="كسب DC ‏K" data-en="DC gain K">كسب DC ‏K</span><span class="row"><input id="sK" type="number" step="any" value="1"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="التردد الطبيعي ωn" data-en="Natural frequency ωn">التردد الطبيعي ωn</span><span class="row"><input id="sWn" type="number" step="any" value="2"><span class="unit">rad/s</span></span></label>
+<label class="ctl"><span data-ar="نسبة التخميد ζ" data-en="Damping ratio ζ">نسبة التخميد ζ</span><span class="row"><input id="sZ" type="number" step="any" value="0.4"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="أفق الرسم" data-en="Plot horizon">أفق الرسم</span><span class="row"><input id="sT" type="number" step="any" value="8"><span class="unit">s</span></span></label>
+</div>
+<canvas id="stepChart" class="plot" width="1000" height="420" role="img" aria-label="Step response chart"></canvas>
+<p class="figcap" id="stepCap"></p>
+<table class="results"><tbody id="stepTable"></tbody></table>
+<div class="warnbox" id="stepWarn"></div>
+<h3 data-ar="استيراد قياس CSV ‏(t,y)" data-en="Import measured CSV (t,y)">استيراد قياس CSV ‏(t,y)</h3>
+<p class="lead" data-ar="الصق أو ارفع أعمدة t,y (ثوانٍ وقيمة خرج). تبقى البيانات على جهازك. العيّنة الاصطناعية موسومة صراحة." data-en="Paste or upload t,y columns (seconds and output value). Data stays on your device. The synthetic sample is explicitly labelled.">الصق أو ارفع أعمدة t,y (ثوانٍ وقيمة خرج). تبقى البيانات على جهازك. العيّنة الاصطناعية موسومة صراحة.</p>
+<label class="sr" for="stepCsv" data-ar="بيانات CSV" data-en="CSV data">بيانات CSV</label>
+<textarea id="stepCsv" rows="4" dir="ltr" placeholder="t,y&#10;0,0&#10;0.5,0.42"></textarea>
+<div class="btnrow">
+<button type="button" class="act primary" id="stepImport" data-ar="تحليل CSV" data-en="Analyse CSV">تحليل CSV</button>
+<label class="btn filewrap"><span data-ar="رفع ملف" data-en="Upload file">رفع ملف</span><input id="stepFile" type="file" accept=".csv,text/csv,text/plain" class="sr"></label>
+<button type="button" class="act" id="stepSample" data-ar="عيّنة اصطناعية موسومة" data-en="Labelled synthetic sample">عيّنة اصطناعية موسومة</button>
+<button type="button" class="act" id="stepModel" data-ar="عودة للنموذج فقط" data-en="Model only">عودة للنموذج فقط</button>
+</div>
+<div class="warnbox" id="stepCsvMsg" role="status" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="tf">
+<h2 data-ar="٢ · دالة التحويل والأقطاب وRouth–Hurwitz" data-en="2 · Transfer function, poles &amp; Routh–Hurwitz">٢ · دالة التحويل والأقطاب وRouth–Hurwitz</h2>
+<p class="lead" data-ar="أدخل معاملات البسط والمقام من أعلى درجة (مفصولة بمسافات). تُحسب الجذور عددياً بطريقة Durand–Kerner، وجدول Routh كاملاً، ونوع النظام وثوابت الخطأ Kp/Kv/Ka وخطأ الحالة المستقرة — مع شروط صلاحيتها." data-en="Enter numerator and denominator coefficients from the highest power (space-separated). Roots are computed numerically by Durand–Kerner, with a full Routh array, system type, error constants Kp/Kv/Ka and steady-state errors — with their validity conditions.">أدخل معاملات البسط والمقام من أعلى درجة (مفصولة بمسافات). تُحسب الجذور عددياً بطريقة Durand–Kerner، وجدول Routh كاملاً، ونوع النظام وثوابت الخطأ Kp/Kv/Ka وخطأ الحالة المستقرة — مع شروط صلاحيتها.</p>
+<div class="card">
+<div class="controls">
+<label class="ctl"><span data-ar="معاملات البسط" data-en="Numerator coefficients">معاملات البسط</span><span class="row"><input id="tfNum" type="text" dir="ltr" value="20"><span class="unit">sⁿ…</span></span></label>
+<label class="ctl"><span data-ar="معاملات المقام" data-en="Denominator coefficients">معاملات المقام</span><span class="row"><input id="tfDen" type="text" dir="ltr" value="1 7 10 0"><span class="unit">sⁿ…</span></span></label>
+</div>
+<canvas id="poleChart" class="plot" width="1000" height="420" role="img" aria-label="Pole zero map"></canvas>
+<p class="figcap" id="poleCap"></p>
+<table class="results"><tbody id="tfTable"></tbody></table>
+<h3 data-ar="جدول Routh" data-en="Routh array">جدول Routh</h3>
+<div class="tablewrap"><table class="results"><tbody id="routhTable"></tbody></table></div>
+<div class="warnbox" id="tfWarn"></div>
+</div>
+</section>
+
+<section id="freq">
+<h2 data-ar="٣ · Bode وNyquist وهوامش الاستقرار" data-en="3 · Bode, Nyquist &amp; stability margins">٣ · Bode وNyquist وهوامش الاستقرار</h2>
+<p class="lead" data-ar="لدالة التحويل في القسم ٢ نفسها (حلقة مفتوحة): مسح لوغاريتمي حقيقي لـG(jω) من 10⁻³ إلى 10³ rad/s، هامش كسب وطور باستيفاء عند العبور، ومسافة Nyquist الدنيا عن ‎−1." data-en="For the same section-2 transfer function (open loop): a genuine logarithmic sweep of G(jω) from 1e-3 to 1e3 rad/s, gain/phase margins interpolated at crossover, and minimum Nyquist distance to −1.">لدالة التحويل في القسم ٢ نفسها (حلقة مفتوحة): مسح لوغاريتمي حقيقي لـG(jω) من 10⁻³ إلى 10³ rad/s، هامش كسب وطور باستيفاء عند العبور، ومسافة Nyquist الدنيا عن ‎−1.</p>
+<div class="card">
+<div class="grid2">
+<div><canvas id="bodeChart" class="plot" width="1000" height="420" role="img" aria-label="Bode magnitude chart"></canvas><p class="figcap" id="bodeCap"></p><canvas id="phaseChart" class="plot" width="1000" height="420" role="img" aria-label="Bode phase chart"></canvas><p class="figcap" id="phaseCap"></p></div>
+<div><canvas id="nyqChart" class="plot" width="1000" height="420" role="img" aria-label="Nyquist chart"></canvas><p class="figcap" id="nyqCap"></p></div>
+</div>
+<table class="results"><tbody id="freqTable"></tbody></table>
+<div class="warnbox" id="freqWarn"></div>
+</div>
+</section>
+
+<section id="locus">
+<h2 data-ar="٤ · محلّ الجذور" data-en="4 · Root locus">٤ · محلّ الجذور</h2>
+<p class="lead" data-ar="1+K·N(s)/D(s)=0 — جذور مغلقة الحلقة محسوبة فعلياً عند 140 قيمة كسب، مع الكسب الحرج التقريبي لعبور المحور التخيلي من المسح نفسه (موسوم كتقدير مسح)." data-en="1+K·N(s)/D(s)=0 — closed-loop roots genuinely computed at 140 gain values, with the approximate critical gain for imaginary-axis crossing from the same sweep (labelled as a sweep estimate).">1+K·N(s)/D(s)=0 — جذور مغلقة الحلقة محسوبة فعلياً عند 140 قيمة كسب، مع الكسب الحرج التقريبي لعبور المحور التخيلي من المسح نفسه (موسوم كتقدير مسح).</p>
+<div class="card">
+<div class="controls">
+<label class="ctl"><span data-ar="معاملات البسط N" data-en="Numerator N coefficients">معاملات البسط N</span><span class="row"><input id="rlNum" type="text" dir="ltr" value="1"><span class="unit">sⁿ…</span></span></label>
+<label class="ctl"><span data-ar="معاملات المقام D" data-en="Denominator D coefficients">معاملات المقام D</span><span class="row"><input id="rlDen" type="text" dir="ltr" value="1 7 10 0"><span class="unit">sⁿ…</span></span></label>
+<label class="ctl"><span data-ar="أقصى كسب K" data-en="Maximum gain K">أقصى كسب K</span><span class="row"><input id="rlKmax" type="number" step="any" value="120"><span class="unit">—</span></span></label>
+</div>
+<canvas id="locusChart" class="plot" width="1000" height="460" role="img" aria-label="Root locus chart"></canvas>
+<p class="figcap" id="locusCap"></p>
+<table class="results"><tbody id="locusTable"></tbody></table>
+<div class="warnbox" id="locusWarn"></div>
+</div>
+</section>
+
+<section id="pid">
+<h2 data-ar="٥ · تحكم PID وضبط FOPDT" data-en="5 · PID control &amp; FOPDT tuning">٥ · تحكم PID وضبط FOPDT</h2>
+<p class="lead" data-ar="نبتة درجة ثانية مع تأخير نقل حقيقي (مخزن زمني) وتشبع مشغّل ومكافحة التفاف تكامل (conditional integration) ومشتقة على القياس مرشّحة. مقاييس IAE/ISE وتجاوز واستقرار من المحاكاة نفسها، وقواعد Ziegler–Nichols وCohen–Coon وIMC لنموذج FOPDT." data-en="A second-order plant with genuine transport delay (time buffer), actuator saturation, anti-windup (conditional integration) and filtered derivative-on-measurement. IAE/ISE, overshoot and settling come from the simulation itself, plus Ziegler–Nichols, Cohen–Coon and IMC rules for an FOPDT model.">نبتة درجة ثانية مع تأخير نقل حقيقي (مخزن زمني) وتشبع مشغّل ومكافحة التفاف تكامل (conditional integration) ومشتقة على القياس مرشّحة. مقاييس IAE/ISE وتجاوز واستقرار من المحاكاة نفسها، وقواعد Ziegler–Nichols وCohen–Coon وIMC لنموذج FOPDT.</p>
+<div class="card">
+<div class="controls">
+<label class="ctl"><span data-ar="كسب النبتة Kp_plant" data-en="Plant gain">كسب النبتة Kp_plant</span><span class="row"><input id="pK" type="number" step="any" value="1"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="ωn النبتة" data-en="Plant ωn">ωn النبتة</span><span class="row"><input id="pWn" type="number" step="any" value="1.5"><span class="unit">rad/s</span></span></label>
+<label class="ctl"><span data-ar="ζ النبتة" data-en="Plant ζ">ζ النبتة</span><span class="row"><input id="pZ" type="number" step="any" value="0.3"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="التأخير θ" data-en="Delay θ">التأخير θ</span><span class="row"><input id="pDelay" type="number" step="any" value="0.2"><span class="unit">s</span></span></label>
+<label class="ctl"><span data-ar="PID ‏Kp" data-en="PID Kp">PID ‏Kp</span><span class="row"><input id="pidKp" type="number" step="any" value="1.2"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="PID ‏Ki" data-en="PID Ki">PID ‏Ki</span><span class="row"><input id="pidKi" type="number" step="any" value="0.6"><span class="unit">1/s</span></span></label>
+<label class="ctl"><span data-ar="PID ‏Kd" data-en="PID Kd">PID ‏Kd</span><span class="row"><input id="pidKd" type="number" step="any" value="0.4"><span class="unit">s</span></span></label>
+<label class="ctl"><span data-ar="القيمة المطلوبة" data-en="Setpoint">القيمة المطلوبة</span><span class="row"><input id="pSp" type="number" step="any" value="1"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="اضطراب حمل (خطوة)" data-en="Load disturbance (step)">اضطراب حمل (خطوة)</span><span class="row"><input id="pDist" type="number" step="any" value="0.3"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="حد المشغّل ±umax" data-en="Actuator limit ±umax">حد المشغّل ±umax</span><span class="row"><input id="pUmax" type="number" step="any" value="5"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="أفق المحاكاة" data-en="Simulation horizon">أفق المحاكاة</span><span class="row"><input id="pT" type="number" step="any" value="20"><span class="unit">s</span></span></label>
+</div>
+<canvas id="pidChart" class="plot" width="1000" height="420" role="img" aria-label="PID closed loop chart"></canvas>
+<p class="figcap" id="pidCap"></p>
+<table class="results"><tbody id="pidTable"></tbody></table>
+<div class="warnbox" id="pidWarn"></div>
+<h3 data-ar="ضبط FOPDT: ‏K·e^(−θs)/(τs+1)" data-en="FOPDT tuning: K·e^(−θs)/(τs+1)">ضبط FOPDT: ‏K·e^(−θs)/(τs+1)</h3>
+<div class="controls">
+<label class="ctl"><span data-ar="K" data-en="K">K</span><span class="row"><input id="fK" type="number" step="any" value="1.2"><span class="unit">—</span></span></label>
+<label class="ctl"><span data-ar="ثابت الزمن τ" data-en="Time constant τ">ثابت الزمن τ</span><span class="row"><input id="fTau" type="number" step="any" value="5"><span class="unit">s</span></span></label>
+<label class="ctl"><span data-ar="الزمن الميت θ" data-en="Dead time θ">الزمن الميت θ</span><span class="row"><input id="fTheta" type="number" step="any" value="1"><span class="unit">s</span></span></label>
+<label class="ctl"><span data-ar="IMC ‏λ (0=θ)" data-en="IMC λ (0=θ)">IMC ‏λ (0=θ)</span><span class="row"><input id="fLam" type="number" step="any" value="0"><span class="unit">s</span></span></label>
+</div>
+<table class="results"><tbody id="tuneTable"></tbody></table>
+<div class="warnbox" id="tuneWarn"></div>
+</div>
+</section>
+
+<section id="state">
+<h2 data-ar="٦ · فضاء الحالة ووضع الأقطاب" data-en="6 · State space &amp; pole placement">٦ · فضاء الحالة ووضع الأقطاب</h2>
+<p class="lead" data-ar="ẋ=Ax+Bu، ‏y=Cx+Du لنظام 2×2: قيم ذاتية، مصفوفتا قابلية التحكم والملاحظة ومحدداهما ورتبتاهما، كسب Ackermann لأقطاب مطلوبة مع تحقق من قيم A−BK الذاتية، واستجابة خطوة RK4 مفتوحة ومغلقة." data-en="ẋ=Ax+Bu, y=Cx+Du for a 2×2 system: eigenvalues, controllability and observability matrices with determinants and ranks, Ackermann gain for desired poles verified against eig(A−BK), and open/closed-loop RK4 step responses.">ẋ=Ax+Bu، ‏y=Cx+Du لنظام 2×2: قيم ذاتية، مصفوفتا قابلية التحكم والملاحظة ومحدداهما ورتبتاهما، كسب Ackermann لأقطاب مطلوبة مع تحقق من قيم A−BK الذاتية، واستجابة خطوة RK4 مفتوحة ومغلقة.</p>
+<div class="card">
+<div class="controls">
+<label class="ctl"><span>A11</span><span class="row"><input id="a11" type="number" step="any" value="0"></span></label>
+<label class="ctl"><span>A12</span><span class="row"><input id="a12" type="number" step="any" value="1"></span></label>
+<label class="ctl"><span>A21</span><span class="row"><input id="a21" type="number" step="any" value="-2"></span></label>
+<label class="ctl"><span>A22</span><span class="row"><input id="a22" type="number" step="any" value="-3"></span></label>
+<label class="ctl"><span>B1</span><span class="row"><input id="b1" type="number" step="any" value="0"></span></label>
+<label class="ctl"><span>B2</span><span class="row"><input id="b2" type="number" step="any" value="1"></span></label>
+<label class="ctl"><span>C1</span><span class="row"><input id="c1" type="number" step="any" value="1"></span></label>
+<label class="ctl"><span>C2</span><span class="row"><input id="c2" type="number" step="any" value="0"></span></label>
+<label class="ctl"><span>D (y=Cx+Du)</span><span class="row"><input id="dVal" type="number" step="any" value="0"></span></label>
+<label class="ctl"><span data-ar="قطب مطلوب ١ (حقيقي)" data-en="Desired pole 1 (real part)">قطب مطلوب ١ (حقيقي)</span><span class="row"><input id="dpRe" type="number" step="any" value="-2"></span></label>
+<label class="ctl"><span data-ar="الجزء التخيلي ±" data-en="Imaginary part ±">الجزء التخيلي ±</span><span class="row"><input id="dpIm" type="number" step="any" value="2"></span></label>
+<label class="ctl"><span data-ar="أفق الرسم" data-en="Plot horizon">أفق الرسم</span><span class="row"><input id="ssT" type="number" step="any" value="6"><span class="unit">s</span></span></label>
+</div>
+<canvas id="stateChart" class="plot" width="1000" height="420" role="img" aria-label="State space step chart"></canvas>
+<p class="figcap" id="stateCap"></p>
+<table class="results"><tbody id="stateTable"></tbody></table>
+<div class="warnbox" id="stateWarn"></div>
+</div>
+</section>
+
+<section id="theory">
+<h2 data-ar="النظرية وحدود النموذج والمراجع" data-en="Theory, model limits &amp; references">النظرية وحدود النموذج والمراجع</h2>
+<div class="card">
+<p class="eq" dir="ltr">G(s)=Kωn²/(s²+2ζωn s+ωn²) · Mp=e^(−πζ/√(1−ζ²)) · tp=π/(ωn√(1−ζ²)) · ts,2%≈4/(ζωn)</p>
+<p data-ar="المعادلات: مقاييس الدرجة الثانية التحليلية صالحة لـ0&lt;ζ&lt;1 فقط وتُخفى خارجها؛ جدول Routh يعدّ تغيّرات إشارة العمود الأول (حالة الصفر تُعالج بـε وحالة الصف الصفري بالمشتقة المساعدة مع تنبيه)؛ هوامش Bode من مسح لوغاريتمي واستيفاء خطي بين نقطتين، فدقتها محدودة بخطوة المسح؛ محلّ الجذور جذور عددية Durand–Kerner عند كسبات منفصلة لا منحنى تحليلي؛ PID محاكاة زمنية بخطوة ثابتة وتأخير مخزن وتشبع ومكافحة التفاف شرطية ومشتقة على القياس بمرشح أولي؛ قواعد الضبط تجريبية تاريخية لا تضمن الاستقرار لأي نبتة حقيقية؛ Ackermann لنظام 2×2 أحادي الدخل ويشترط قابلية تحكم كاملة." data-en="Equations: analytic second-order metrics are valid only for 0&lt;ζ&lt;1 and are hidden outside it; the Routh array counts first-column sign changes (zero pivot via ε, zero row via auxiliary derivative, both flagged); Bode margins come from a logarithmic sweep with linear interpolation, so accuracy is sweep-limited; the root locus is Durand–Kerner numerical roots at discrete gains, not an analytic curve; PID is a fixed-step time simulation with buffer delay, saturation, conditional anti-windup and filtered derivative-on-measurement; tuning rules are historical heuristics and guarantee no real plant's stability; Ackermann here is SISO 2×2 and requires full controllability.">المعادلات: مقاييس الدرجة الثانية التحليلية صالحة لـ0&lt;ζ&lt;1 فقط وتُخفى خارجها؛ جدول Routh يعدّ تغيّرات إشارة العمود الأول (حالة الصفر تُعالج بـε وحالة الصف الصفري بالمشتقة المساعدة مع تنبيه)؛ هوامش Bode من مسح لوغاريتمي واستيفاء خطي بين نقطتين، فدقتها محدودة بخطوة المسح؛ محلّ الجذور جذور عددية Durand–Kerner عند كسبات منفصلة لا منحنى تحليلي؛ PID محاكاة زمنية بخطوة ثابتة وتأخير مخزن وتشبع ومكافحة التفاف شرطية ومشتقة على القياس بمرشح أولي؛ قواعد الضبط تجريبية تاريخية لا تضمن الاستقرار لأي نبتة حقيقية؛ Ackermann لنظام 2×2 أحادي الدخل ويشترط قابلية تحكم كاملة.</p>
+<p data-ar="حدود صريحة: كل النماذج خطية ثابتة الزمن (LTI) تعليمية؛ لا لاخطيات ولا ضوضاء ولا تكميم ولا ديناميكا مشغّل/حساس إضافية؛ خطأ الحالة المستقرة يفترض حلقة مغلقة مستقرة وتغذية وحدوية؛ Nyquist هنا رسم G(jω) ومسافة عن ‎−1 لا عدّ التفافات معيار كامل؛ لا يُدّعى أن أي نتيجة قياس حقيقي — القياس الوحيد هو CSV الذي تستورده أنت." data-en="Explicit limits: all models are linear time-invariant (LTI) teaching models; no nonlinearities, noise, quantisation or extra actuator/sensor dynamics; steady-state error assumes a stable closed loop with unity feedback; Nyquist here plots G(jω) and distance to −1, not a full encirclement count; no result is claimed to be a real measurement — the only measurement is a CSV you import.">حدود صريحة: كل النماذج خطية ثابتة الزمن (LTI) تعليمية؛ لا لاخطيات ولا ضوضاء ولا تكميم ولا ديناميكا مشغّل/حساس إضافية؛ خطأ الحالة المستقرة يفترض حلقة مغلقة مستقرة وتغذية وحدوية؛ Nyquist هنا رسم G(jω) ومسافة عن ‎−1 لا عدّ التفافات معيار كامل؛ لا يُدّعى أن أي نتيجة قياس حقيقي — القياس الوحيد هو CSV الذي تستورده أنت.</p>
+<p data-ar="مراجع: Ogata, Modern Control Engineering؛ Nise, Control Systems Engineering؛ Franklin, Powell &amp; Emami-Naeini, Feedback Control of Dynamic Systems؛ Åström &amp; Hägglund, PID Controllers؛ Ziegler &amp; Nichols (1942)؛ Cohen &amp; Coon (1953)؛ Rivera, Morari &amp; Skogestad, IMC (1986)." data-en="References: Ogata, Modern Control Engineering; Nise, Control Systems Engineering; Franklin, Powell &amp; Emami-Naeini, Feedback Control of Dynamic Systems; Åström &amp; Hägglund, PID Controllers; Ziegler &amp; Nichols (1942); Cohen &amp; Coon (1953); Rivera, Morari &amp; Skogestad, IMC (1986).">مراجع: Ogata, Modern Control Engineering؛ Nise, Control Systems Engineering؛ Franklin, Powell &amp; Emami-Naeini, Feedback Control of Dynamic Systems؛ Åström &amp; Hägglund, PID Controllers؛ Ziegler &amp; Nichols (1942)؛ Cohen &amp; Coon (1953)؛ Rivera, Morari &amp; Skogestad, IMC (1986).</p>
+</div>
+</section>
+
+<section id="events">
+<h2 data-ar="سجل الأحداث" data-en="Event log">سجل الأحداث</h2>
+<div class="card"><ul id="eventLog"></ul></div>
+</section>
+
+<footer>
+<div class="card">
+<p><strong data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</strong> · MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 16</p>
+<p><span data-ar="تواصل:" data-en="Contact:">تواصل:</span>
+<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> ·
+<a href="tel:+17633422732" dir="ltr">+17633422732</a> ·
+<a href="tel:+447576061496" dir="ltr">+447576061496</a></p>
+<p><a href="https://murtaza-omr.github.io/lab-control-systems/" data-ar="المعاينة الحية" data-en="Live preview">المعاينة الحية</a> ·
+<a href="https://github.com/Murtaza-omr/lab-control-systems" data-ar="المستودع" data-en="Repository">المستودع</a> ·
+<a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة للمختبرات" data-en="Unified labs platform">المنصة الموحدة للمختبرات</a> ·
+<a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></p>
+</div>
+</footer>
+</div>
+
+<button type="button" id="sabBtn" aria-label="صابونة AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="sabPanel">
+<span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span>
+</button>
+<div id="sabPanel" role="dialog" aria-label="صابونة AI">
+<div id="sabHead"><span data-ar="صابونة AI" data-en="Sabouna AI">صابونة AI</span><button type="button" id="sabClose" aria-label="Close">×</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div id="sabQuick"></div>
+<form id="sabForm">
+<label class="sr" for="sabInput" data-ar="اسأل صابونة" data-en="Ask Sabouna">اسأل صابونة</label>
+<input id="sabInput" type="text" autocomplete="off" maxlength="600">
+<button type="submit" class="act primary" data-ar="إرسال" data-en="Send">إرسال</button>
+</form>
+</div>
+<script>
+"use strict";
+/* LAB 16 — Control Systems & Feedback Lab
+   Developer: MURTAZA · المطور مرتضى / Developer Mortada
+   All numbers computed live; LTI teaching models labelled. */
+/* CORE_START */
+const C=(re,im)=>({re:re||0,im:im||0});
+const cadd=(a,b)=>C(a.re+b.re,a.im+b.im),csub=(a,b)=>C(a.re-b.re,a.im-b.im);
+const cmul=(a,b)=>C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+function cdiv(a,b){const d=b.re*b.re+b.im*b.im;return d===0?C(NaN,NaN):C((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d);}
+const cabs=a=>Math.hypot(a.re,a.im);
+function parsePoly(str){
+ const parts=String(str||"").trim().split(/[\s,;]+/).filter(x=>x!=="");
+ if(!parts.length)return null;
+ if(parts.length>9)return null; /* degree cap 8: keeps root locus responsive */
+ const v=parts.map(Number);
+ if(v.some(x=>!isFinite(x)))return null;
+ let i=0;while(i<v.length-1&&v[i]===0)i++;
+ return v.slice(i);
+}
+function polyEval(coef,s){let r=C(0,0);for(const a of coef)r=cadd(cmul(r,s),C(a,0));return r;}
+function polyRoots(coefIn){
+ let coef=coefIn.slice();
+ while(coef.length>1&&coef[0]===0)coef.shift();
+ const n=coef.length-1;
+ if(n<1)return [];
+ if(n===1)return [C(-coef[1]/coef[0],0)];
+ const a=coef.map(x=>x/coef[0]);
+ const R=1+Math.max(...a.slice(1).map(Math.abs));
+ let roots=[];
+ for(let i=0;i<n;i++){const t=2*Math.PI*i/n+0.4;roots.push(C(R*Math.cos(t)*0.7,R*Math.sin(t)*0.7));}
+ for(let iter=0;iter<300;iter++){
+  let maxd=0;
+  for(let i=0;i<n;i++){
+   let denom=C(1,0);
+   for(let j=0;j<n;j++)if(j!==i)denom=cmul(denom,csub(roots[i],roots[j]));
+   if(cabs(denom)<1e-300)denom=C(1e-300,0);
+   const delta=cdiv(polyEval(a,roots[i]),denom);
+   roots[i]=csub(roots[i],delta);
+   maxd=Math.max(maxd,cabs(delta));
+  }
+  if(maxd<1e-13)break;
+ }
+ return roots.sort((x,y)=>y.re-x.re||y.im-x.im);
+}
+function routhArray(denIn){
+ const mx=Math.max(...denIn.map(Math.abs))||1;
+ const den=denIn.map(v=>v/mx);
+ const n=den.length-1,cols=Math.ceil((n+1)/2);
+ let rows=[],flags=[];
+ const r0=[],r1=[];
+ for(let i=0;i<cols;i++){r0.push(den[2*i]!==undefined?den[2*i]:0);r1.push(den[2*i+1]!==undefined?den[2*i+1]:0);}
+ rows.push(r0);if(n>=1)rows.push(r1);
+ for(let i=2;i<=n;i++){
+  let prev=rows[i-1],prev2=rows[i-2];
+  if(prev.every(v=>Math.abs(v)<1e-14)){
+   flags.push("zero-row");
+   const power=n-(i-2);
+   prev=prev.map((v,j)=>v===0&&j<cols?(power-2*j)* (prev2[j]||0):v);
+   /* auxiliary derivative: coefficients of s^(power),s^(power-2).. differentiated */
+   prev=prev2.map((v,j)=>{const p=power-2*j;return p>0?p*v:0;});
+   rows[i-1]=prev;
+  }
+  if(Math.abs(prev[0])<1e-14){prev=prev.slice();prev[0]=1e-10;rows[i-1]=prev;flags.push("epsilon");}
+  const row=[];
+  for(let j=0;j<cols;j++){
+   const a=prev[0],b=prev2[j+1]||0,c=prev2[0],d=prev[j+1]||0;
+   row.push((a*b-c*d)/a);
+  }
+  rows.push(row);
+ }
+ let changes=0,prevSign=0;
+ for(const r of rows){const s=Math.sign(r[0]);if(s!==0){if(prevSign!==0&&s!==prevSign)changes++;prevSign=s;}}
+ return {rows,changes,flags:[...new Set(flags)]};
+}
+function tfAnalysis(num,den){
+ const poles=polyRoots(den),zeros=polyRoots(num);
+ let denZeros=0;while(denZeros<den.length&&den[den.length-1-denZeros]===0)denZeros++;
+ let numZeros=0;while(numZeros<num.length&&num[num.length-1-numZeros]===0)numZeros++;
+ const type=denZeros-numZeros; /* net integrators after cancelling origin zeros/poles */
+ const denLow=den[den.length-1-denZeros];
+ const numLow=num[num.length-1-numZeros];
+ const Kconst=(denLow!==0)?numLow/denLow:NaN;
+ const sInf=Kconst<0?-Infinity:Infinity;
+ const Kp=type===0?Kconst:(type>0?sInf:0), Kv=type===1?Kconst:(type>1?sInf:0), Ka=type===2?Kconst:(type>2?sInf:0);
+ const essStep=type>=1?0:1/(1+Kp);
+ const essRamp=type>=2?0:(type===1?1/Kv:Infinity);
+ const essPara=type>=3?0:(type===2?1/Ka:Infinity);
+ const routh=routhArray(den);
+ const rhp=poles.filter(p=>p.re>1e-9).length;
+ const marginal=poles.some(p=>Math.abs(p.re)<=1e-9);
+ return {poles,zeros,type,Kp,Kv,Ka,essStep,essRamp,essPara,routh,rhp,marginal,
+  stable:rhp===0&&!marginal,dcGain:type===0?Kconst:(type>0?(Kconst<0?-Infinity:Infinity):0),order:den.length-1,proper:num.length<=den.length};
+}
+function freqSweep(num,den,nPts){
+ const pts=[];let prevPhase=null,offset=0;
+ for(let i=0;i<nPts;i++){
+  const w=Math.pow(10,-3+6*i/(nPts-1));
+  const g=cdiv(polyEval(num,C(0,w)),polyEval(den,C(0,w)));
+  const mag=cabs(g);let ph=Math.atan2(g.im,g.re)*180/Math.PI;
+  if(prevPhase!==null){while(ph+offset-prevPhase>180)offset-=360;while(ph+offset-prevPhase<-180)offset+=360;}
+  ph=ph+offset;prevPhase=ph;
+  pts.push({w,mag,db:20*Math.log10(Math.max(mag,1e-300)),phase:ph,re:g.re,im:g.im});
+ }
+ return pts;
+}
+function interpX(p1,p2,y1,y2,target){const t=(target-y1)/(y2-y1);return Math.exp(Math.log(p1.w)+t*(Math.log(p2.w)-Math.log(p1.w)));}
+function margins(pts){
+ const norm180=a=>{let x=((a+180)%360+360)%360-180;return x===-180?180:x;};
+ const gainCross=[],phaseCross=[];
+ for(let i=1;i<pts.length;i++){
+  const a=pts[i-1],b=pts[i];
+  if((a.db>0&&b.db<=0)||(a.db<0&&b.db>=0)){
+   const w=interpX(a,b,a.db,b.db,0);
+   const t=(0-a.db)/(b.db-a.db);
+   gainCross.push({w,pm:norm180(180+(a.phase+t*(b.phase-a.phase)))});
+  }
+  for(const target of [-180,-540,180]){
+   if(a.phase>target&&b.phase<=target){
+    const w=interpX(a,b,a.phase,b.phase,target);
+    const t=(target-a.phase)/(b.phase-a.phase);
+    phaseCross.push({w,gm:-(a.db+t*(b.db-a.db))});
+   }
+  }
+ }
+ const worstPm=gainCross.length?gainCross.reduce((m,c)=>c.pm<m.pm?c:m):null;
+ const worstGm=phaseCross.length?phaseCross.reduce((m,c)=>c.gm<m.gm?c:m):null;
+ let minDist=Infinity,minW=null;
+ for(const p of pts){const d=Math.hypot(p.re+1,p.im);if(d<minDist){minDist=d;minW=p.w;}}
+ return {gmDb:worstGm?worstGm.gm:null,pmDeg:worstPm?worstPm.pm:null,
+  wgc:worstPm?worstPm.w:null,wpc:worstGm?worstGm.w:null,minDist,minW,
+  gainCrossings:gainCross.length,phaseCrossings:phaseCross.length};
+}
+function secondOrder(K,wn,z,T){
+ const N=Math.min(20000,Math.max(600,Math.ceil(wn*T*30))),dt=T/N,keep=Math.max(1,Math.floor(N/600));let x=[0,0];const pts=[{x:0,y:0}];
+ const f=s=>[s[1],K*wn*wn-2*z*wn*s[1]-wn*wn*s[0]];
+ for(let i=1;i<=N;i++){
+  const k1=f(x),k2=f([x[0]+dt/2*k1[0],x[1]+dt/2*k1[1]]),k3=f([x[0]+dt/2*k2[0],x[1]+dt/2*k2[1]]),k4=f([x[0]+dt*k3[0],x[1]+dt*k3[1]]);
+  x=[x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+  if(i%keep===0||i===N)pts.push({x:i*dt,y:x[0]});
+ }
+ const under=z>0&&z<1;
+ const wd=under?wn*Math.sqrt(1-z*z):NaN;
+ const mp=under?Math.exp(-Math.PI*z/Math.sqrt(1-z*z)):null;
+ const tp=under?Math.PI/wd:null;
+ let tr=null;
+ if(under){const beta=Math.acos(z);tr=(Math.PI-beta)/wd;}
+ const ts2=under?4/(z*wn):null, ts5=under?3/(z*wn):null; /* envelope approx: underdamped only */
+ const poles=z<1?[C(-z*wn,wn*Math.sqrt(Math.max(0,1-z*z))),C(-z*wn,-wn*Math.sqrt(Math.max(0,1-z*z)))]
+  :[C(-z*wn+wn*Math.sqrt(z*z-1),0),C(-z*wn-wn*Math.sqrt(z*z-1),0)];
+ return {pts,poles,wd,mp,tp,tr,ts2,ts5,final:K,peak:mp!==null?K*(1+mp):null};
+}
+function modelAt(K,wn,z,t){
+ /* analytic step response, all damping regimes (z>=0) */
+ if(t<=0)return 0;
+ if(z<1){const wd=wn*Math.sqrt(1-z*z);
+  return K*(1-Math.exp(-z*wn*t)*(Math.cos(wd*t)+z*wn/wd*Math.sin(wd*t)));}
+ if(Math.abs(z-1)<1e-12)return K*(1-Math.exp(-wn*t)*(1+wn*t));
+ const s1=-z*wn+wn*Math.sqrt(z*z-1),s2=-z*wn-wn*Math.sqrt(z*z-1);
+ return K*(1+(s2*Math.exp(s1*t)-s1*Math.exp(s2*t))/(s1-s2));
+}
+function compareCsv(K,wn,z,rows){
+ let se=0,ae=0,bias=0,maxE=0;
+ for(const r of rows){const e=r.y-modelAt(K,wn,z,r.t);se+=e*e;ae+=Math.abs(e);bias+=e;maxE=Math.max(maxE,Math.abs(e));}
+ const n=rows.length;
+ return {n,rmse:Math.sqrt(se/n),mae:ae/n,bias:bias/n,maxE};
+}
+function parseStepCsv(text){
+ const lines=String(text||"").trim().split(/\r?\n/).filter(l=>l.trim()!=="");
+ const rows=[];let skipped=0;
+ for(const line of lines){
+  if(rows.length>=5000){skipped++;continue;}
+  const parts=line.split(/[,;\t ]+/).filter(x=>x!=="").map(x=>x.replace(/^"+|"+$/g,""));
+  if(parts.length<2){skipped++;continue;}
+  const t=Number(parts[0]),y=Number(parts[1]);
+  if(!isFinite(t)||!isFinite(y)||t<0){skipped++;continue;}
+  rows.push({t,y});
+ }
+ rows.sort((a,b)=>a.t-b.t);
+ return {rows,skipped};
+}
+function rootLocus(num,den,Kmax){
+ const deg=Math.max(num.length,den.length);
+ const pad=a=>Array(deg-a.length).fill(0).concat(a);
+ const N=pad(num),D=pad(den),M=140,series=[],all=[];
+ let critK=null,critDir=null,prevMaxRe=null,prevK=null;
+ const maxReAt=K=>Math.max(...polyRoots(D.map((d,j)=>d+K*N[j])).map(r=>r.re));
+ for(let i=0;i<M;i++){
+  const K=Kmax*Math.pow(i/(M-1),2.2);
+  const coef=D.map((d,j)=>d+K*N[j]);
+  const roots=polyRoots(coef);
+  series.push({K,roots});
+  roots.forEach(r=>all.push({x:r.re,y:r.im,K}));
+  const maxRe=Math.max(...roots.map(r=>r.re));
+  if(critK===null&&prevMaxRe!==null&&K>0&&
+     ((prevMaxRe<-1e-7&&maxRe>1e-7)||(prevMaxRe>1e-7&&maxRe<-1e-7))){
+   let lo=prevK,hi=K,flo=maxReAt(lo);
+   for(let it=0;it<50;it++){const mid=(lo+hi)/2,fm=maxReAt(mid);
+    if(Math.sign(fm)===Math.sign(flo)){lo=mid;flo=fm;}else hi=mid;}
+   critK=(lo+hi)/2;critDir=prevMaxRe<0?"destabilising":"stabilising";
+  }
+  prevMaxRe=maxRe;prevK=K;
+ }
+ return {series,all,critK,critDir,openPoles:polyRoots(den),zeros:polyRoots(num),improper:num.length>den.length};
+}
+function pidSim(o){
+ const N=Math.min(30000,Math.max(2400,Math.ceil(o.wn*o.T*60))),dt=o.T/N;
+ const delaySteps=Math.max(0,Math.round(o.delay/dt));
+ const buf=Array(Math.max(1,delaySteps)).fill(0);let bufIdx=0;
+ let x=[0,0],integ=0,prevY=0,dFilt=0;
+ const pts=[],uPts=[];let iae=0,ise=0,satTime=0,peak=-Infinity,peakT=0;const sgn=o.sp<0?-1:1;
+ const distT=o.T*0.55;
+ for(let i=0;i<=N;i++){
+  const t=i*dt,y=x[0],e=o.sp-y;
+  const dRaw=i===0?0:-(y-prevY)/dt;
+  const alpha=dt/(dt+0.05);dFilt+=alpha*(dRaw-dFilt);
+  let u=o.Kp*e+o.Ki*integ+o.Kd*dFilt;
+  const uSat=Math.max(-o.umax,Math.min(o.umax,u));
+  if(Math.abs(u)>o.umax)satTime+=dt;
+  /* conditional integration anti-windup */
+  if(!(Math.abs(u)>o.umax&&Math.sign(e)===Math.sign(u)))integ+=e*dt;
+  let uDelayed;
+  if(delaySteps===0)uDelayed=uSat;
+  else{uDelayed=buf[bufIdx];buf[bufIdx]=uSat;bufIdx=(bufIdx+1)%buf.length;}
+  const dist=t>=distT?o.dist:0;
+  const input=uDelayed+dist;
+  const f=s=>[s[1],o.plantK*o.wn*o.wn*input-2*o.z*o.wn*s[1]-o.wn*o.wn*s[0]];
+  const k1=f(x),k2=f([x[0]+dt/2*k1[0],x[1]+dt/2*k1[1]]),k3=f([x[0]+dt/2*k2[0],x[1]+dt/2*k2[1]]),k4=f([x[0]+dt*k3[0],x[1]+dt*k3[1]]);
+  x=[x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+  prevY=y;
+  if(i%Math.max(1,Math.floor(N/600))===0){pts.push({x:t,y});uPts.push({x:t,y:uSat});}
+  iae+=Math.abs(e)*dt;ise+=e*e*dt;
+  if(t<distT&&sgn*y>peak){peak=sgn*y;peakT=t;}
+  if(!isFinite(x[0])||Math.abs(x[0])>1e9)return {pts,uPts,iae,ise,satTime,peak,peakT,diverged:true,finalY:y,distT,ess:NaN,settling:null};
+ }
+ const finalY=pts[pts.length-1].y;
+ let settling=null;
+ const band=o.sp!==0?0.02*Math.abs(o.sp):0.02;
+ for(let i=pts.length-1;i>=0;i--){if(pts[i].x>=distT)continue;if(Math.abs(pts[i].y-o.sp)>band){settling=i+1<pts.length?pts[i+1].x:null;break;}if(i===0)settling=0;}
+ const overshoot=o.sp!==0?Math.max(0,(peak-Math.abs(o.sp))/Math.abs(o.sp))*100:NaN;
+ return {pts,uPts,iae,ise,satTime,peak:sgn*peak,peakT,diverged:false,finalY,distT,ess:o.sp-finalY,settling,overshoot,huge:peak>50*Math.max(1,Math.abs(o.sp))};
+}
+function fopdtTuning(K,tau,theta,lam){
+ if(K===0||tau<=0||theta<=0)return null;
+ const r=theta/tau;
+ const zn={Kp:1.2*tau/(K*theta),Ti:2*theta,Td:0.5*theta};
+ const cc={Kp:(1/K)*(tau/theta)*(4/3+theta/(4*tau)),Ti:theta*(32+6*r)/(13+8*r),Td:theta*4/(11+2*r)};
+ const L=lam>0?lam:theta;
+ const imc={Kp:(1/K)*(tau+theta/2)/(L+theta/2),Ti:tau+theta/2,Td:tau*theta/(2*tau+theta)};
+ const toPid=t=>({Kp:t.Kp,Ki:t.Kp/t.Ti,Kd:t.Kp*t.Td,Ti:t.Ti,Td:t.Td});
+ return {zn:toPid(zn),cc:toPid(cc),imc:toPid(imc),ratio:r,lambda:L};
+}
+function eig2(A){
+ const tr=A[0][0]+A[1][1],det=A[0][0]*A[1][1]-A[0][1]*A[1][0];
+ const disc=tr*tr/4-det;
+ if(disc>=0){const s=Math.sqrt(disc);return [C(tr/2+s,0),C(tr/2-s,0)];}
+ const s=Math.sqrt(-disc);return [C(tr/2,s),C(tr/2,-s)];
+}
+function matMul(A,B){return [[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];}
+function stateAnalysis(A,B,Cv,dpRe,dpIm,T,D){D=D||0;
+ const eig=eig2(A);
+ const AB=[A[0][0]*B[0]+A[0][1]*B[1],A[1][0]*B[0]+A[1][1]*B[1]];
+ const ctrb=[[B[0],AB[0]],[B[1],AB[1]]];
+ const detC=ctrb[0][0]*ctrb[1][1]-ctrb[0][1]*ctrb[1][0];
+ const CA=[Cv[0]*A[0][0]+Cv[1]*A[1][0],Cv[0]*A[0][1]+Cv[1]*A[1][1]];
+ const obsv=[[Cv[0],Cv[1]],[CA[0],CA[1]]];
+ const detO=obsv[0][0]*obsv[1][1]-obsv[0][1]*obsv[1][0];
+ const scaleC=Math.max(Math.abs(ctrb[0][0]*ctrb[1][1]),Math.abs(ctrb[0][1]*ctrb[1][0]));
+ const controllable=Math.abs(detC)>1e-10*scaleC;
+ const scaleO=Math.max(Math.abs(obsv[0][0]*obsv[1][1]),Math.abs(obsv[0][1]*obsv[1][0]));
+ const observable=Math.abs(detO)>1e-10*scaleO;
+ /* desired char poly s^2+a1 s+a0 */
+ const a1=-2*dpRe,a0=dpRe*dpRe+dpIm*dpIm;
+ let K=null,closedEig=null,closedA=null;
+ if(controllable){
+  const A2=matMul(A,A);
+  const phi=[[A2[0][0]+a1*A[0][0]+a0,A2[0][1]+a1*A[0][1]],[A2[1][0]+a1*A[1][0],A2[1][1]+a1*A[1][1]+a0]];
+  const inv=[[ctrb[1][1]/detC,-ctrb[0][1]/detC],[-ctrb[1][0]/detC,ctrb[0][0]/detC]];
+  const row=[inv[1][0],inv[1][1]]; /* [0 1] Ctrb^-1 */
+  const rowPhi=[row[0]*phi[0][0]+row[1]*phi[1][0],row[0]*phi[0][1]+row[1]*phi[1][1]];
+  K=rowPhi;
+  closedA=[[A[0][0]-B[0]*K[0],A[0][1]-B[0]*K[1]],[A[1][0]-B[1]*K[0],A[1][1]-B[1]*K[1]]];
+  closedEig=eig2(closedA);
+ }
+ function stepSeries(M,refGain){
+  const rho=Math.max(...eig2(M).map(cabs),1);
+  const N=Math.min(60000,Math.max(600,Math.ceil(rho*T*30))),dt=T/N,keep=Math.max(1,Math.floor(N/600));let x=[0,0];const pts=[{x:0,y:D*refGain}];
+  const f=s=>[M[0][0]*s[0]+M[0][1]*s[1]+B[0]*refGain,M[1][0]*s[0]+M[1][1]*s[1]+B[1]*refGain];
+  for(let i=1;i<=N;i++){
+   const k1=f(x),k2=f([x[0]+dt/2*k1[0],x[1]+dt/2*k1[1]]),k3=f([x[0]+dt/2*k2[0],x[1]+dt/2*k2[1]]),k4=f([x[0]+dt*k3[0],x[1]+dt*k3[1]]);
+   x=[x[0]+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),x[1]+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])];
+   if(!isFinite(x[0])||Math.abs(x[0])>1e9){pts.push({x:i*dt,y:NaN});break;}
+   if(i%keep===0||i===N)pts.push({x:i*dt,y:Cv[0]*x[0]+Cv[1]*x[1]+D*refGain});
+  }
+  return pts;
+ }
+ const openPts=stepSeries(A,1);
+ /* closed loop with reference prefilter Nbar so DC gain =1 when possible: u=-Kx+Nbar*r, solve steady state */
+ let nbar=null,closedPts=null;
+ if(K){
+  const detCl=closedA[0][0]*closedA[1][1]-closedA[0][1]*closedA[1][0];
+  if(Math.abs(detCl)>1e-12){
+   /* x_ss = -Acl^-1 B Nbar ; y=C x_ss =1 */
+   const invCl=[[closedA[1][1]/detCl,-closedA[0][1]/detCl],[-closedA[1][0]/detCl,closedA[0][0]/detCl]];
+   const v=[-(invCl[0][0]*B[0]+invCl[0][1]*B[1]),-(invCl[1][0]*B[0]+invCl[1][1]*B[1])];
+   const dc=Cv[0]*v[0]+Cv[1]*v[1]+D;
+   if(Math.abs(dc)>1e-12){nbar=1/dc;closedPts=stepSeries(closedA,nbar);}
+  }
+ }
+ return {eig,ctrb,detC,controllable,obsv,detO,observable,K,closedEig,closedA,openPts,closedPts,nbar,a1,a0};
+}
+/* CORE_END */
+
+
+"use strict";
+/* ---------- Chart helper ---------- */
+function setupCanvas(cv){
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ if(!cv.dataset.w){cv.dataset.w=cv.width;cv.dataset.h=cv.height;}
+ const w=+cv.dataset.w,h=+cv.dataset.h;
+ cv.style.aspectRatio=w+"/"+h;
+ if(cv.dataset.dpr!=String(dpr)){cv.width=w*dpr;cv.height=h*dpr;cv.dataset.dpr=String(dpr);}
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.clearRect(0,0,w,h);
+ return {ctx,w,h};
+}
+function axes(ctx,w,h,pad,xmin,xmax,ymin,ymax,xlabel,ylabel){
+ ctx.strokeStyle="rgba(56,225,255,.35)";ctx.fillStyle="#9db8d8";ctx.lineWidth=1;
+ ctx.font=(w>700?"19px":"15px")+" system-ui";ctx.textAlign="center";
+ const X=v=>pad.l+(v-xmin)/(xmax-xmin)*(w-pad.l-pad.r);
+ const Y=v=>h-pad.b-(v-ymin)/(ymax-ymin)*(h-pad.t-pad.b);
+ for(let i=0;i<=4;i++){const xv=xmin+(xmax-xmin)*i/4,yv=ymin+(ymax-ymin)*i/4;
+  ctx.beginPath();ctx.moveTo(X(xv),pad.t);ctx.lineTo(X(xv),h-pad.b);ctx.strokeStyle="rgba(56,225,255,.12)";ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pad.l,Y(yv));ctx.lineTo(w-pad.r,Y(yv));ctx.stroke();
+  const decX=(xmax-xmin)<0.01?4:(xmax-xmin)<0.1?3:(xmax-xmin)<2?2:(xmax-xmin)<20?1:0;
+  const decY=(ymax-ymin)<0.1?3:(ymax-ymin)<2?2:(ymax-ymin)<20?1:0;
+  ctx.textAlign=i===0?"left":(i===4?"right":"center");
+  ctx.fillText(fmt(xv,decX),X(xv),h-pad.b+20);ctx.textAlign="center";
+  ctx.textAlign="right";ctx.fillText(fmt(yv,decY),pad.l-6,Y(yv)+5);ctx.textAlign="center";}
+ if(ymin<0&&ymax>0){ctx.strokeStyle="rgba(234,244,255,.45)";ctx.beginPath();ctx.moveTo(pad.l,Y(0));ctx.lineTo(w-pad.r,Y(0));ctx.stroke();}
+ if(xmin<0&&xmax>0){ctx.strokeStyle="rgba(234,244,255,.45)";ctx.beginPath();ctx.moveTo(X(0),pad.t);ctx.lineTo(X(0),h-pad.b);ctx.stroke();}
+ ctx.fillStyle="#c9f6ff";if(xlabel)ctx.fillText(xlabel,(w+pad.l-pad.r)/2,h-6);
+ ctx.save();ctx.translate(14,(h+pad.t-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();
+ return {X,Y};
+}
+function plotLine(ctx,pts,X,Y,color,width,dash,clip){
+ ctx.save();
+ if(clip){ctx.beginPath();ctx.rect(clip.l,clip.t,clip.w,clip.h);ctx.clip();}
+ ctx.strokeStyle=color;ctx.lineWidth=width||2.4;ctx.setLineDash(dash||[]);ctx.beginPath();
+ pts.forEach((p,i)=>{const x=X(p.x),y=Y(p.y);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+ ctx.stroke();ctx.setLineDash([]);ctx.restore();
+}
+function clipOf(w,h,pad){return {l:pad.l,t:pad.t,w:w-pad.l-pad.r,h:h-pad.t-pad.b};}
+function dot(ctx,x,y,color,label,dy){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,5,0,6.283);ctx.fill();
+ if(label){ctx.fillStyle="#eaf4ff";ctx.font="bold 15px system-ui";
+  const flip=x>ctx.canvas.dataset.w-170;
+  ctx.textAlign=flip?"right":"left";
+  ctx.fillText(label,flip?x-8:x+8,y+(dy==null?-8:dy));ctx.textAlign="left";}
+}
+
+
+const $=id=>document.getElementById(id);
+let lang=(new URLSearchParams(location.search).get("lang")==="en")?"en":"ar";
+const isAr=()=>lang==="ar";
+function fin(x){return typeof x==="number"&&isFinite(x);}
+function fmt(x,d){if(x===Infinity)return "∞";if(x===-Infinity)return "−∞";if(!fin(x))return "—";const a=Math.abs(x);
+ if(a!==0&&(a>=1e7||a<1e-3))return x.toExponential(3);
+ return x.toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d});}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function clampNum(el,def,min,max){let v=parseFloat(el.value);if(!fin(v))v=def;return Math.min(max,Math.max(min,v));}
+const events=[];
+function logEvent(ar,en){const t=new Date();const hh=[t.getHours(),t.getMinutes(),t.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+ events.unshift({hh,ar,en});if(events.length>40)events.pop();renderEvents();}
+function renderEvents(){$("eventLog").innerHTML=events.map(e=>"<li><b>"+e.hh+"</b> "+esc(isAr()?e.ar:e.en)+"</li>").join("")||"<li>—</li>";}
+function row(ar,en,val,unit){return "<tr><th scope=\"row\">"+esc(isAr()?ar:en)+"</th><td class='v'>"+esc(val)+(unit?" "+esc(unit):"")+"</td></tr>";}
+function warnHtml(list){return list.map(w=>"<div class='warn "+(w.cls||"")+"'>"+esc(w.t)+"</div>").join("");}
+function cfmt(c){if(!c)return "—";const s=c.im>=0?"+":"−";return fmt(c.re,3)+(Math.abs(c.im)>1e-9?" "+s+" j"+fmt(Math.abs(c.im),3):"");}
+function rootsText(rs){return rs.length?rs.map(cfmt).join(" · "):(isAr()?"لا شيء":"none");}
+
+let csvRows=null,csvLabel="",csvKind="";
+let R=null;
+function readInputs(){
+ const o={};
+ o.sK=clampNum($("sK"),1,-100,100);o.sWn=clampNum($("sWn"),2,0.01,200);o.sZ=clampNum($("sZ"),0.4,0,5);o.sT=clampNum($("sT"),8,0.1,500);
+ o.tfNumRaw=$("tfNum").value;o.tfDenRaw=$("tfDen").value;
+ o.rlNumRaw=$("rlNum").value;o.rlDenRaw=$("rlDen").value;o.rlKmax=clampNum($("rlKmax"),120,0.001,1e6);
+ o.pK=clampNum($("pK"),1,-100,100);o.pWn=clampNum($("pWn"),1.5,0.01,200);o.pZ=clampNum($("pZ"),0.3,0,5);
+ o.pDelay=clampNum($("pDelay"),0.2,0,50);o.pidKp=clampNum($("pidKp"),1.2,-1000,1000);o.pidKi=clampNum($("pidKi"),0.6,-1000,1000);
+ o.pidKd=clampNum($("pidKd"),0.4,-1000,1000);o.pSp=clampNum($("pSp"),1,-100,100);o.pDist=clampNum($("pDist"),0.3,-100,100);
+ o.pUmax=clampNum($("pUmax"),5,0.001,1e6);o.pT=clampNum($("pT"),20,0.5,1000);
+ o.fK=clampNum($("fK"),1.2,-1000,1000);o.fTau=clampNum($("fTau"),5,0.001,1e5);o.fTheta=clampNum($("fTheta"),1,0.0001,1e5);o.fLam=clampNum($("fLam"),0,0,1e5);
+ o.A=[[clampNum($("a11"),0,-1e4,1e4),clampNum($("a12"),1,-1e4,1e4)],[clampNum($("a21"),-2,-1e4,1e4),clampNum($("a22"),-3,-1e4,1e4)]];
+ o.B=[clampNum($("b1"),0,-1e4,1e4),clampNum($("b2"),1,-1e4,1e4)];
+ o.Cv=[clampNum($("c1"),1,-1e4,1e4),clampNum($("c2"),0,-1e4,1e4)];
+ o.D=clampNum($("dVal"),0,-1e4,1e4);
+ o.dpRe=clampNum($("dpRe"),-2,-1e4,1e4);o.dpIm=Math.abs(clampNum($("dpIm"),2,-1e4,1e4));
+ o.ssT=clampNum($("ssT"),6,0.1,500);
+ return o;
+}
+function computeAll(o){
+ const step=secondOrder(o.sK,o.sWn,o.sZ,o.sT);
+ const csvCmp=csvRows?compareCsv(o.sK,o.sWn,o.sZ,csvRows):null;
+ const tfNum=parsePoly(o.tfNumRaw),tfDen=parsePoly(o.tfDenRaw);
+ const tfValid=tfNum&&tfDen&&tfDen.length>=2&&tfNum.some(v=>v!==0);
+ const tf=tfValid?tfAnalysis(tfNum,tfDen):null;
+ const sweep=tfValid?freqSweep(tfNum,tfDen,2400):[];
+ const marg=tfValid?margins(sweep):null;
+ const rlNum=parsePoly(o.rlNumRaw),rlDen=parsePoly(o.rlDenRaw);
+ const rlValid=rlNum&&rlDen&&rlDen.length>=2&&rlNum.some(v=>v!==0);
+ const locus=rlValid?rootLocus(rlNum,rlDen,o.rlKmax):null;
+ const pid=pidSim({plantK:o.pK,wn:o.pWn,z:o.pZ,delay:o.pDelay,Kp:o.pidKp,Ki:o.pidKi,Kd:o.pidKd,sp:o.pSp,dist:o.pDist,umax:o.pUmax,T:o.pT});
+ const tune=fopdtTuning(o.fK,o.fTau,o.fTheta,o.fLam);
+ const state=stateAnalysis(o.A,o.B,o.Cv,o.dpRe,o.dpIm,o.ssT,o.D);
+ return {o,step,csvCmp,tfNum,tfDen,tfValid,tf,sweep,marg,rlNum,rlDen,rlValid,locus,pid,tune,state};
+}
+function bounds(pts,padFrac){
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(const p of pts){if(!fin(p.x)||!fin(p.y))continue;xmin=Math.min(xmin,p.x);xmax=Math.max(xmax,p.x);ymin=Math.min(ymin,p.y);ymax=Math.max(ymax,p.y);}
+ if(!fin(xmin)){xmin=0;xmax=1;ymin=0;ymax=1;}
+ if(xmax===xmin){xmax=xmin+1;}if(ymax===ymin){ymax=ymin+1;}
+ const px=(xmax-xmin)*(padFrac||0.06),py=(ymax-ymin)*0.12;
+ return {xmin:xmin-px,xmax:xmax+px,ymin:ymin-py,ymax:ymax+py};
+}
+function drawSeries(cv,series,xlabel,ylabel,extra){
+ const {ctx,w,h}=setupCanvas(cv);const pad={l:74,r:24,t:22,b:52};
+ const all=series.flatMap(s=>s.pts);
+ const b=extra&&extra.bounds?extra.bounds:bounds(all);
+ const {X,Y}=axes(ctx,w,h,pad,b.xmin,b.xmax,b.ymin,b.ymax,xlabel,ylabel);
+ const clip=clipOf(w,h,pad);
+ for(const s of series){
+  if(s.dots){ctx.fillStyle=s.color;for(const p of s.pts){if(!fin(p.x)||!fin(p.y))continue;ctx.beginPath();ctx.arc(X(p.x),Y(p.y),s.r||2.4,0,6.283);ctx.fill();}}
+  else plotLine(ctx,s.pts.filter(p=>fin(p.x)&&fin(p.y)),X,Y,s.color,s.width||2.6,s.dash,clip);
+ }
+ if(extra&&extra.marks)for(const m of extra.marks)dot(ctx,X(m.x),Y(m.y),m.color,m.label);
+ return {X,Y,b};
+}
+function render(){
+ const o=readInputs();R=computeAll(o);
+ renderDashboard();renderStep();renderTf();renderFreq();renderLocus();renderPid();renderState();renderEvents();
+}
+function renderDashboard(){
+ const {step,tf,marg,locus,pid,tune,state,csvCmp}=R;
+ const kpis=[
+  {ar:"تجاوز الخطوة Mp",en:"Step overshoot Mp",v:step.mp!==null?fmt(step.mp*100,1)+" %":"—",s:"ζ="+fmt(R.o.sZ,2)},
+  {ar:"زمن الاستقرار 2%",en:"Settling time 2%",v:step.ts2!==null?"≈"+fmt(step.ts2,2)+" s":"—",s:"ωn="+fmt(R.o.sWn,2)+" rad/s"},
+  {ar:"أقطاب G في RHP",en:"G poles in RHP",v:tf?String(tf.rhp):"—",s:tf?(tf.stable?(isAr()?"مستقر":"stable"):(tf.marginal?(isAr()?"حدّي":"marginal"):(isAr()?"غير مستقر":"unstable"))):"",cls:tf&&tf.rhp>0?"bad":tf&&tf.marginal?"warn":""},
+  {ar:"نوع النظام / Kv",en:"System type / Kv",v:tf?tf.type+" / "+fmt(tf.Kv,2):"—",s:tf?"ess ramp="+fmt(tf.essRamp,3):""},
+  {ar:"هامش الكسب GM",en:"Gain margin GM",v:!marg?"—":marg.gmDb!==null?fmt(marg.gmDb,1)+" dB":(isAr()?"∞ ضمن المسح":"∞ in sweep"),s:marg&&marg.wpc?"ωpc="+fmt(marg.wpc,2):"",cls:marg&&marg.gmDb!==null&&marg.gmDb<0?"bad":""},
+  {ar:"هامش الطور PM",en:"Phase margin PM",v:marg&&marg.pmDeg!==null?fmt(marg.pmDeg,1)+"°":"—",s:marg&&marg.wgc?"ωgc="+fmt(marg.wgc,2):"",cls:marg&&marg.pmDeg!==null&&marg.pmDeg<0?"bad":""},
+  {ar:"مسافة Nyquist عن −1",en:"Nyquist dist. to −1",v:marg?fmt(marg.minDist,3):"—",s:marg?"ω="+fmt(marg.minW,2):""},
+  {ar:"كسب محلّ الجذور الحرج",en:"Root-locus critical K",v:locus&&locus.critK!==null?fmt(locus.critK,1):"—",s:isAr()?"تقدير مسح":"sweep estimate"},
+  {ar:"تجاوز PID",en:"PID overshoot",v:fin(pid.overshoot)?fmt(pid.overshoot,1)+" %":"—",s:"IAE="+fmt(pid.iae,2)},
+  {ar:"خطأ PID النهائي",en:"PID final error",v:fmt(pid.ess,3),s:isAr()?"بعد الاضطراب":"after disturbance"},
+  {ar:"IMC ‏Kp/Ki/Kd",en:"IMC Kp/Ki/Kd",v:tune?fmt(tune.imc.Kp,2)+"/"+fmt(tune.imc.Ki,2)+"/"+fmt(tune.imc.Kd,2):"—",s:"λ="+fmt(tune?tune.lambda:NaN,2)+" s"},
+  {ar:"قابلية تحكم / ملاحظة",en:"Controllable / observable",v:(state.controllable?"✓":"✗")+" / "+(state.observable?"✓":"✗"),s:state.K?"K=["+fmt(state.K[0],2)+", "+fmt(state.K[1],2)+"]":""},
+  {ar:"RMSE قياس CSV",en:"CSV measurement RMSE",v:csvCmp?fmt(csvCmp.rmse,4):"—",s:csvCmp?csvCmp.n+(isAr()?" نقطة":" pts"):(isAr()?"لا قياس مستورد":"no import")},
+  {ar:"أقطاب فضاء الحالة",en:"State-space poles",v:state.eig.map(cfmt).join(" · "),s:isAr()?"حلقة مفتوحة":"open loop"}
+ ];
+ $("kpis").innerHTML=kpis.map(k=>"<div class='kpi "+(k.cls||"")+"'><div class='kl'>"+esc(isAr()?k.ar:k.en)+"</div><div class='kv'>"+esc(k.v)+"</div><div class='ku'>"+esc(k.s)+"</div></div>").join("");
+}
+function renderStep(){
+ const {o,step,csvCmp}=R;
+ const series=[{pts:step.pts,color:"#34ffb2"}];
+ if(csvRows)series.push({pts:csvRows.map(r=>({x:r.t,y:r.y})),color:"#ffd166",dots:true,r:3.4});
+ series.push({pts:[{x:0,y:o.sK},{x:o.sT,y:o.sK}],color:"#38e1ff",dash:[7,6],width:1.8});
+ drawSeries($("stepChart"),series,"t (s)","y(t)");
+ const csvTag=csvKind==="synthetic-sample"?(isAr()?"عيّنة اصطناعية موسومة":"labelled synthetic sample"):csvLabel;
+ $("stepCap").textContent=isAr()?"أخضر: نموذج RK4 · سماوي متقطع: القيمة النهائية K"+(csvRows?" · أصفر: نقاط CSV ("+csvTag+")":"")
+  :"Green: RK4 model · dashed cyan: final value K"+(csvRows?" · yellow: CSV points ("+csvTag+")":"");
+ let html="";
+ html+=row("الأقطاب","Poles",rootsText(step.poles));
+ html+=row("التردد المخمّد ωd","Damped frequency ωd",step.wd===step.wd?fmt(step.wd,3):"—","rad/s");
+ html+=row("التجاوز Mp","Overshoot Mp",step.mp!==null?fmt(step.mp*100,2):"— (0<ζ<1)","%");
+ html+=row("زمن الذروة tp","Peak time tp",step.tp!==null?fmt(step.tp,3):"—","s");
+ html+=row("زمن الصعود tr (0–100%)","Rise time tr (0–100%)",step.tr!==null?fmt(step.tr,3):"—","s");
+ html+=row("زمن الاستقرار 2% ≈4/(ζωn)","Settling 2% ≈4/(ζωn)",step.ts2!==null?fmt(step.ts2,3):"—","s");
+ html+=row("زمن الاستقرار 5% ≈3/(ζωn)","Settling 5% ≈3/(ζωn)",step.ts5!==null?fmt(step.ts5,3):"—","s");
+ html+=row("القيمة النهائية","Final value",fmt(step.final,4));
+ if(csvCmp){
+  html+=row("CSV: عدد النقاط","CSV: points",String(csvCmp.n));
+  html+=row("CSV: RMSE مقابل النموذج","CSV: RMSE vs model",fmt(csvCmp.rmse,5));
+  html+=row("CSV: MAE / انحياز / أقصى خطأ","CSV: MAE / bias / max error",fmt(csvCmp.mae,5)+" / "+fmt(csvCmp.bias,5)+" / "+fmt(csvCmp.maxE,5));
+ }
+ $("stepTable").innerHTML=html;
+ const warns=[];
+ if(o.sZ===0)warns.push({t:isAr()?"ζ=0: تذبذب غير مخمّد، لا استقرار ولا زمن استقرار.":"ζ=0: undamped oscillation, no settling.",cls:"bad"});
+ if(o.sZ>=1)warns.push({t:isAr()?"ζ≥1: لا تجاوز ولا ذروة؛ المقاييس التحليلية للتخميد الناقص مخفية عمداً.":"ζ≥1: no overshoot or peak; underdamped analytic metrics intentionally hidden."});
+ if(o.sK<0)warns.push({t:isAr()?"K سالب: الاستجابة معكوسة الإشارة.":"Negative K: response sign is inverted."});
+ $("stepWarn").innerHTML=warnHtml(warns);
+}
+function renderTf(){
+ const {tf,tfValid}=R;
+ if(!tfValid){
+  $("tfTable").innerHTML=row("الحالة","Status",isAr()?"معاملات غير صالحة — أدخل أرقاماً مفصولة بمسافات، مقاماً بدرجة ≥1 وبسطاً غير صفري":"Invalid coefficients — enter space-separated numbers, denominator degree ≥1, non-zero numerator");
+  $("routhTable").innerHTML="";$("tfWarn").innerHTML="";$("poleCap").textContent="";
+  drawSeries($("poleChart"),[{pts:[{x:-1,y:0},{x:1,y:0}],color:"#38e1ff"}],"Re","Im");
+  return;
+ }
+ const pts=[...tf.poles.map(p=>({x:p.re,y:p.im})),...tf.zeros.map(p=>({x:p.re,y:p.im})),{x:0,y:0}];
+ const b=bounds(pts,0.25);b.xmin=Math.min(b.xmin,-0.5);b.xmax=Math.max(b.xmax,0.5);b.ymin=Math.min(b.ymin,-0.5);b.ymax=Math.max(b.ymax,0.5);
+ const {ctx,w,h}=setupCanvas($("poleChart"));const pad={l:74,r:24,t:22,b:52};
+ const {X,Y}=axes(ctx,w,h,pad,b.xmin,b.xmax,b.ymin,b.ymax,"Re","Im");
+ ctx.strokeStyle="#ff6b6b";ctx.lineWidth=2.6;
+ for(const p of tf.poles){const x=X(p.re),y=Y(p.im);ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y-8);ctx.lineTo(x-8,y+8);ctx.stroke();}
+ ctx.strokeStyle="#34ffb2";
+ for(const p of tf.zeros){ctx.beginPath();ctx.arc(X(p.re),Y(p.im),8,0,6.283);ctx.stroke();}
+ $("poleCap").textContent=isAr()?"× أحمر: أقطاب · ○ أخضر: أصفار · المحور التخيلي حد الاستقرار":"Red ×: poles · green ○: zeros · imaginary axis is the stability boundary";
+ let html="";
+ html+=row("الدرجة / سليم (proper)","Order / proper",tf.order+" / "+(tf.proper?(isAr()?"نعم":"yes"):(isAr()?"لا — غير سليم":"no — improper")));
+ html+=row("الأقطاب","Poles",rootsText(tf.poles));
+ html+=row("الأصفار","Zeros",rootsText(tf.zeros));
+ html+=row("الاستقرار (المقام)","Stability (denominator)",tf.stable?(isAr()?"مستقر — كل الأقطاب LHP":"stable — all poles LHP"):tf.marginal?(isAr()?"حدّي — قطب على المحور":"marginal — pole on axis"):(isAr()?"غير مستقر":"unstable"));
+ html+=row("أقطاب RHP / تغيّرات إشارة Routh","RHP poles / Routh sign changes",tf.rhp+" / "+tf.routh.changes);
+ html+=row("نوع النظام","System type",String(tf.type));
+ html+=row("Kp / Kv / Ka","Kp / Kv / Ka",fmt(tf.Kp,4)+" / "+fmt(tf.Kv,4)+" / "+fmt(tf.Ka,4));
+ html+=row("ess خطوة / منحدر / قطع مكافئ (تغذية وحدوية)","ess step / ramp / parabola (unity feedback)",fmt(tf.essStep,4)+" / "+fmt(tf.essRamp,4)+" / "+fmt(tf.essPara,4));
+ html+=row("كسب DC","DC gain",fmt(tf.dcGain,4));
+ $("tfTable").innerHTML=html;
+ $("routhTable").innerHTML=tf.routh.rows.map((r,i)=>"<tr><th scope='row'>s^"+(tf.order-i)+"</th>"+r.map(v=>"<td class='v'>"+esc(fmt(v,4))+"</td>").join("")+"</tr>").join("");
+ const warns=[];
+ if(!tf.proper)warns.push({t:isAr()?"دالة غير سليمة (درجة البسط > المقام): غير قابلة للتحقيق فيزيائياً كسببية.":"Improper transfer function (numerator degree > denominator): not causally realisable.",cls:"bad"});
+ if(tf.routh.flags.includes("epsilon"))warns.push({t:isAr()?"Routh: صفر في العمود الأول عولج بطريقة ε — النتيجة حدّية.":"Routh: first-column zero handled by the ε method — marginal result."});
+ if(tf.routh.flags.includes("zero-row"))warns.push({t:isAr()?"Routh: صف صفري عولج بالمشتقة المساعدة — جذور متناظرة حول الأصل.":"Routh: zero row handled by auxiliary derivative — roots symmetric about origin."});
+ if(tf.rhp!==tf.routh.changes)warns.push({t:isAr()?"تنبيه: عدد RHP من الجذور العددية يختلف عن تغيّرات Routh — تحقق من المعاملات (حالة حدّية/عددية).":"Warning: numerical RHP count differs from Routh sign changes — check coefficients (marginal/numerical case).",cls:"bad"});
+ warns.push({t:isAr()?"ess يفترض حلقة مغلقة مستقرة بتغذية وحدوية؛ لا يصح إن كانت الحلقة المغلقة غير مستقرة.":"ess assumes a stable unity-feedback closed loop; invalid if that loop is unstable."});
+ $("tfWarn").innerHTML=warnHtml(warns);
+}
+function renderFreq(){
+ const {sweep,marg,tfValid}=R;
+ if(!tfValid){$("freqTable").innerHTML=row("الحالة","Status",isAr()?"أصلح معاملات القسم ٢ أولاً (درجة قصوى 8)":"Fix section-2 coefficients first (max degree 8)");$("freqWarn").innerHTML="";
+  for(const id of ["bodeChart","phaseChart","nyqChart"]){const c=setupCanvas($(id));c.ctx.clearRect(0,0,c.w,c.h);}
+  $("bodeCap").textContent=$("phaseCap").textContent=$("nyqCap").textContent="";return;}
+ const bodePts=sweep.map(p=>({x:Math.log10(p.w),y:p.db}));
+ drawSeries($("bodeChart"),[{pts:bodePts,color:"#38e1ff"},{pts:[{x:-3,y:0},{x:3,y:0}],color:"#ffd166",dash:[7,6],width:1.6}],"log10 ω","|G| dB");
+ $("bodeCap").textContent=isAr()?"مقدار Bode — الأصفر خط 0 dB":"Bode magnitude — yellow is the 0 dB line";
+ const phasePts=sweep.map(p=>({x:Math.log10(p.w),y:p.phase}));
+ drawSeries($("phaseChart"),[{pts:phasePts,color:"#8a7dff"},{pts:[{x:-3,y:-180},{x:3,y:-180}],color:"#ffd166",dash:[7,6],width:1.6}],"log10 ω","phase °");
+ $("phaseCap").textContent=isAr()?"طور Bode (مفكوك الالتفاف) — الأصفر خط −180°":"Bode phase (unwrapped) — yellow is the −180° line";
+ const nyq=sweep.filter(p=>Math.abs(p.re)<20&&Math.abs(p.im)<20).map(p=>({x:p.re,y:p.im}));
+ const nyqNeg=nyq.map(p=>({x:p.x,y:-p.y}));
+ const nb=bounds([...nyq,{x:-1,y:0}],0.15);nb.ymin=Math.max(nb.ymin,-8);nb.ymax=Math.min(nb.ymax,8);
+ drawSeries($("nyqChart"),[{pts:nyq,color:"#8a7dff"},{pts:nyqNeg,color:"rgba(138,125,255,.45)",dash:[5,5]}],"Re G(jω)","Im G(jω)",
+  {bounds:nb,marks:[{x:-1,y:0,color:"#ff6b6b",label:"−1"}]});
+ $("nyqCap").textContent=isAr()?"Nyquist لـω>0 (بنفسجي) ومرآته ω<0 (متقطع) · الأحمر نقطة −1":"Nyquist for ω>0 (violet) and its ω<0 mirror (dashed) · red is −1";
+ let html="";
+ html+=row("تردد عبور الكسب ωgc","Gain crossover ωgc",marg.wgc?fmt(marg.wgc,4):"—","rad/s");
+ html+=row("هامش الطور PM","Phase margin PM",marg.pmDeg!==null?fmt(marg.pmDeg,2):"—","°");
+ html+=row("تردد عبور الطور ωpc","Phase crossover ωpc",marg.wpc?fmt(marg.wpc,4):"—","rad/s");
+ html+=row("هامش الكسب GM","Gain margin GM",marg.gmDb!==null?fmt(marg.gmDb,2):(isAr()?"∞ ضمن المسح":"∞ within sweep"),marg.gmDb!==null?"dB":"");
+ html+=row("أدنى مسافة عن −1 (على نقاط المسح)","Minimum distance to −1 (on sweep points)",fmt(marg.minDist,4)+" @ ω="+fmt(marg.minW,3));
+ $("freqTable").innerHTML=html;
+ const warns=[{t:isAr()?"الهوامش من مسح 10⁻³–10³ rad/s واستيفاء بين نقطتين؛ عبور خارج النطاق لا يُرى. هذا رسم ومسافة، لا عدّ التفافات Nyquist كامل.":"Margins come from a 1e-3–1e3 rad/s sweep with interpolation; crossovers outside the range are unseen. This is a plot and distance, not a full Nyquist encirclement count."}];
+ if(marg.pmDeg!==null&&marg.pmDeg<0)warns.push({t:isAr()?"PM سالب: الحلقة المغلقة (تغذية وحدوية) غير مستقرة غالباً.":"Negative PM: the unity-feedback closed loop is likely unstable.",cls:"bad"});
+ if(marg.gmDb!==null&&marg.gmDb<0)warns.push({t:isAr()?"GM سالب: كسب الحلقة عند عبور الطور فوق 0 dB — غير مستقر غالباً.":"Negative GM: loop gain at phase crossover is above 0 dB — likely unstable.",cls:"bad"});
+ if(marg.gainCrossings>1||marg.phaseCrossings>1)warns.push({t:isAr()?"عبورات متعددة ("+marg.gainCrossings+" كسب / "+marg.phaseCrossings+" طور): المعروض هو الأسوأ (أدنى PM/GM).":"Multiple crossovers ("+marg.gainCrossings+" gain / "+marg.phaseCrossings+" phase): the worst (lowest PM/GM) is shown.",cls:"bad"});
+ $("freqWarn").innerHTML=warnHtml(warns);
+}
+function renderLocus(){
+ const {locus,rlValid,o}=R;
+ if(!rlValid){$("locusTable").innerHTML=row("الحالة","Status",isAr()?"معاملات غير صالحة (درجة قصوى 8)":"Invalid coefficients (max degree 8)");$("locusWarn").innerHTML="";
+  const c=setupCanvas($("locusChart"));c.ctx.clearRect(0,0,c.w,c.h);$("locusCap").textContent="";return;}
+ const pts=locus.all;
+ const b=bounds([...pts,...locus.openPoles.map(p=>({x:p.re,y:p.im})),...locus.zeros.map(p=>({x:p.re,y:p.im}))],0.12);
+ b.xmin=Math.min(b.xmin,-0.5);b.xmax=Math.max(b.xmax,0.5);
+ const {ctx,w,h}=setupCanvas($("locusChart"));const pad={l:74,r:24,t:22,b:52};
+ const {X,Y}=axes(ctx,w,h,pad,b.xmin,b.xmax,b.ymin,b.ymax,"Re","Im");
+ ctx.fillStyle="rgba(56,225,255,.75)";
+ for(const p of pts){ctx.beginPath();ctx.arc(X(p.x),Y(p.y),2.2,0,6.283);ctx.fill();}
+ ctx.strokeStyle="#ff6b6b";ctx.lineWidth=2.6;
+ for(const p of locus.openPoles){const x=X(p.re),y=Y(p.im);ctx.beginPath();ctx.moveTo(x-8,y-8);ctx.lineTo(x+8,y+8);ctx.moveTo(x+8,y-8);ctx.lineTo(x-8,y+8);ctx.stroke();}
+ ctx.strokeStyle="#34ffb2";
+ for(const p of locus.zeros){ctx.beginPath();ctx.arc(X(p.re),Y(p.im),8,0,6.283);ctx.stroke();}
+ $("locusCap").textContent=isAr()?"نقاط سماوية: جذور مغلقة عند 140 كسباً 0→"+fmt(o.rlKmax,0)+" · × أقطاب مفتوحة · ○ أصفار"
+  :"Cyan dots: closed-loop roots at 140 gains 0→"+fmt(o.rlKmax,0)+" · × open poles · ○ zeros";
+ const last=locus.series[locus.series.length-1];
+ let html="";
+ html+=row("الأقطاب المفتوحة (K=0)","Open poles (K=0)",rootsText(locus.openPoles));
+ html+=row("الأصفار (K→∞)","Zeros (K→∞)",rootsText(locus.zeros));
+ html+=row("الجذور عند K الأقصى","Roots at maximum K",rootsText(last.roots));
+ html+=row("الكسب الحرج لعبور المحور (تقدير مسح)","Critical gain for axis crossing (sweep estimate)",locus.critK!==null?fmt(locus.critK,2):(isAr()?"لا عبور ضمن النطاق":"no crossing in range"));
+ $("locusTable").innerHTML=html;
+ const lw=[{t:isAr()?"الكسب الحرج منقّح بتنصيف عددي على max Re — تقدير عددي؛ تحقق بـRouth على D+K·N عند الحاجة.":"Critical gain refined by numerical bisection on max Re — a numerical estimate; verify with Routh on D+K·N if needed."}];
+ if(locus.critDir==="stabilising")lw.push({t:isAr()?"العبور مُستقِر: النظام غير مستقر عند K الصغير ويستقر بعد الكسب الحرج.":"Stabilising crossing: unstable at small K, stable beyond the critical gain."});
+ if(locus.openPoles.some(p=>p.re>1e-7))lw.push({t:isAr()?"تنبيه: أقطاب مفتوحة في RHP — النظام مفتوح الحلقة غير مستقر أصلاً.":"Warning: open-loop poles in RHP — the open loop is already unstable.",cls:"bad"});
+ if(locus.improper)lw.push({t:isAr()?"بسط أعلى درجة من المقام: محلّ غير سليم، جذور تذهب للانهاية — الرسم قد يُسحق.":"Numerator degree exceeds denominator: improper locus, roots go to infinity — plot may be crushed.",cls:"bad"});
+ $("locusWarn").innerHTML=warnHtml(lw);
+}
+function renderPid(){
+ const {o,pid,tune}=R;
+ drawSeries($("pidChart"),[
+  {pts:pid.pts,color:"#34ffb2"},
+  {pts:pid.uPts,color:"rgba(255,209,102,.8)",width:1.8},
+  {pts:[{x:0,y:o.pSp},{x:o.pT,y:o.pSp}],color:"#38e1ff",dash:[7,6],width:1.6}
+ ],"t (s)","y / u");
+ $("pidCap").textContent=isAr()?"أخضر: الخرج y · أصفر: إشارة التحكم u بعد التشبع · سماوي: المطلوب · اضطراب عند t="+fmt(pid.distT,1)+" s"
+  :"Green: output y · yellow: control u after saturation · cyan: setpoint · disturbance at t="+fmt(pid.distT,1)+" s";
+ let html="";
+ html+=row("التجاوز (قبل الاضطراب)","Overshoot (before disturbance)",fin(pid.overshoot)?fmt(pid.overshoot,2):"—","%");
+ html+=row("الذروة وزمنها","Peak and its time",fmt(pid.peak,4)+" @ "+fmt(pid.peakT,2)+" s");
+ html+=row("زمن الاستقرار 2% (قبل الاضطراب)","Settling 2% (before disturbance)",pid.settling!==null&&pid.settling!==undefined?fmt(pid.settling,2):(isAr()?"لم يستقر قبل الاضطراب":"not settled before disturbance"),pid.settling!=null?"s":"");
+ html+=row("IAE / ISE (شامل ما بعد الاضطراب)","IAE / ISE (incl. after disturbance)",fmt(pid.iae,4)+" / "+fmt(pid.ise,4));
+ html+=row("زمن التشبع الكلي","Total saturation time",fmt(pid.satTime,2),"s");
+ html+=row("الخرج النهائي / الخطأ النهائي","Final output / final error",fmt(pid.finalY,4)+" / "+fmt(pid.ess,4));
+ $("pidTable").innerHTML=html;
+ const warns=[];
+ if(pid.diverged)warns.push({t:isAr()?"المحاكاة تباعدت (خرج ضخم/غير منتهٍ) — الحلقة غير مستقرة بهذه المكاسب؛ الرسم مقطوع عند التباعد.":"Simulation diverged (huge/non-finite output) — loop is unstable with these gains; plot truncated at divergence.",cls:"bad"});
+ if(o.pZ===0)warns.push({t:isAr()?"نبتة بلا تخميد ζ=0.":"Undamped plant ζ=0."});
+ if(pid.huge)warns.push({t:isAr()?"خرج ضخم جداً مقارنة بالمطلوب — الحلقة غير مستقرة عملياً بهذه المكاسب.":"Output is huge versus setpoint — the loop is practically unstable with these gains.",cls:"bad"});
+ warns.push({t:isAr()?"مشتقة على القياس بمرشح 0.05 s، مكافحة التفاف بتكامل شرطي، تأخير مخزن زمني بخطوة محاكاة ثابتة.":"Derivative-on-measurement with 0.05 s filter, conditional-integration anti-windup, buffer delay at fixed simulation step."});
+ $("pidWarn").innerHTML=warnHtml(warns);
+ if(!tune){$("tuneTable").innerHTML=row("الحالة","Status",isAr()?"K≠0 وτ,θ>0 مطلوبة":"K≠0 and τ,θ>0 required");$("tuneWarn").innerHTML="";return;}
+ const tr=(name,t)=>row(name+" Kp/Ki/Kd (Ti/Td)",name+" Kp/Ki/Kd (Ti/Td)",
+  fmt(t.Kp,3)+" / "+fmt(t.Ki,3)+" / "+fmt(t.Kd,3)+"  ("+fmt(t.Ti,2)+" / "+fmt(t.Td,2)+" s)");
+ $("tuneTable").innerHTML=tr("Ziegler–Nichols",tune.zn)+tr("Cohen–Coon",tune.cc)+tr("IMC (λ="+fmt(tune.lambda,2)+")",tune.imc)
+  +row("نسبة θ/τ","Ratio θ/τ",fmt(tune.ratio,3));
+ const tw=[];
+ if(tune.ratio>1)tw.push({t:isAr()?"θ/τ>1: عملية مهيمنة التأخير — قواعد ZN/CC عدوانية غالباً، فضّل IMC بـλ أكبر.":"θ/τ>1: delay-dominant process — ZN/CC are usually aggressive; prefer IMC with larger λ."});
+ tw.push({t:isAr()?"قواعد تجريبية تاريخية لنموذج FOPDT؛ لا تضمن استقرار نبتة حقيقية — تحقق بالمحاكاة/التجربة الآمنة.":"Historical heuristic rules for an FOPDT model; they guarantee no real plant's stability — verify by simulation/safe experiment."});
+ $("tuneWarn").innerHTML=warnHtml(tw);
+}
+function renderState(){
+ const {o,state}=R;
+ const series=[{pts:state.openPts.filter(p=>fin(p.y)),color:"#38e1ff"}];
+ if(state.closedPts)series.push({pts:state.closedPts.filter(p=>fin(p.y)),color:"#34ffb2"});
+ series.push({pts:[{x:0,y:1},{x:o.ssT,y:1}],color:"#ffd166",dash:[7,6],width:1.5});
+ drawSeries($("stateChart"),series,"t (s)","y(t)");
+ $("stateCap").textContent=state.closedPts
+  ?(isAr()?"سماوي: خطوة حلقة مفتوحة · أخضر: مغلقة بوضع أقطاب ومرشح مرجع Nbar (كسب DC=1) · أصفر: 1"
+          :"Cyan: open-loop step · green: pole-placement closed loop with reference prefilter Nbar (DC gain 1) · yellow: 1")
+  :(isAr()?"سماوي: خطوة حلقة مفتوحة فقط — لا منحنى مغلق (انظر التحذير) · أصفر: 1"
+          :"Cyan: open-loop step only — no closed-loop curve (see warning) · yellow: 1");
+ const mText=M=>"["+M.map(r=>r.map(v=>fmt(v,3)).join(", ")).join(" ; ")+"]";
+ let html="";
+ html+=row("القيم الذاتية لـA","Eigenvalues of A",rootsText(state.eig));
+ html+=row("مصفوفة قابلية التحكم [B AB]","Controllability matrix [B AB]",mText(state.ctrb));
+ html+=row("محددها / قابلة للتحكم؟","Its determinant / controllable?",fmt(state.detC,4)+" / "+(state.controllable?(isAr()?"نعم (رتبة 2)":"yes (rank 2)"):(isAr()?"لا":"no")));
+ html+=row("مصفوفة قابلية الملاحظة [C;CA]","Observability matrix [C;CA]",mText(state.obsv));
+ html+=row("محددها / قابلة للملاحظة؟","Its determinant / observable?",fmt(state.detO,4)+" / "+(state.observable?(isAr()?"نعم (رتبة 2)":"yes (rank 2)"):(isAr()?"لا":"no")));
+ html+=row("الأقطاب المطلوبة","Desired poles",cfmt(C(o.dpRe,o.dpIm))+" · "+cfmt(C(o.dpRe,-o.dpIm)));
+ html+=row("كسب Ackermann ‏K","Ackermann gain K",state.K?"["+fmt(state.K[0],4)+", "+fmt(state.K[1],4)+"]":(isAr()?"غير متاح — غير قابل للتحكم":"unavailable — uncontrollable"));
+ html+=row("قيم A−BK الذاتية (تحقق)","Eigenvalues of A−BK (verification)",state.closedEig?rootsText(state.closedEig):"—");
+ html+=row("مرشح المرجع Nbar","Reference prefilter Nbar",state.nbar!==null?fmt(state.nbar,4):"—");
+ $("stateTable").innerHTML=html;
+ const warns=[];
+ if(!state.controllable)warns.push({t:isAr()?"غير قابل للتحكم: Ackermann غير ممكن، لا كسب وهمي.":"Uncontrollable: Ackermann impossible, no fake gain.",cls:"bad"});
+ if(!state.observable)warns.push({t:isAr()?"غير قابل للملاحظة من هذا الخرج C.":"Unobservable from this output C."});
+ if(o.dpRe>=0)warns.push({t:isAr()?"قطب مطلوب بجزء حقيقي ≥0: حلقة مغلقة حدّية/غير مستقرة باختيارك.":"Desired pole with real part ≥0: marginal/unstable closed loop by your choice.",cls:"bad"});
+ if(state.K&&!state.closedPts)warns.push({t:isAr()?"لا منحنى مغلق: كسب DC المغلق صفر أو مصفوفة مغلقة منفردة فلا يوجد Nbar يجعل كسب DC=1 (مثل C=[0,1] أو أقطاب عند الصفر).":"No closed-loop curve: closed DC gain is zero or the closed matrix is singular, so no Nbar makes DC gain 1 (e.g. C=[0,1] or poles at zero).",cls:"bad"});
+ $("stateWarn").innerHTML=warnHtml(warns);
+}
+function deepClean(v){
+ if(typeof v==="number")return fin(v)?v:null;
+ if(Array.isArray(v))return v.map(deepClean);
+ if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v))o[k]=deepClean(v[k]);return o;}
+ return v;
+}
+function exportData(){
+ const {o,step,tf,marg,locus,pid,tune,state,csvCmp}=R;
+ const clean=v=>fin(v)?v:null;
+ return deepClean({lab:"LAB 16 — Control Systems & Feedback Lab",developer:"Developer Mortada / المطور مرتضى",
+  exportedAt:new Date().toISOString(),
+  step:{K:o.sK,wn:o.sWn,zeta:o.sZ,overshootPct:step.mp!==null?step.mp*100:null,peakTime:step.tp,settling2:step.ts2,final:step.final,
+   csv:csvCmp?{source:csvKind||"imported",label:csvLabel,points:csvCmp.n,rmse:csvCmp.rmse,mae:csvCmp.mae,bias:csvCmp.bias,maxError:csvCmp.maxE}:null},
+  transferFunction:tf?{num:R.tfNum,den:R.tfDen,poles:tf.poles,zeros:tf.zeros,type:tf.type,Kp:clean(tf.Kp),Kv:clean(tf.Kv),Ka:clean(tf.Ka),
+   essStep:clean(tf.essStep),essRamp:clean(tf.essRamp),essParabola:clean(tf.essPara),rhpPoles:tf.rhp,routhSignChanges:tf.routh.changes}:null,
+  margins:marg?{gainMarginDb:marg.gmDb,phaseMarginDeg:marg.pmDeg,wgc:marg.wgc,wpc:marg.wpc,nyquistMinDist:marg.minDist}:null,
+  rootLocus:locus?{num:R.rlNum,den:R.rlDen,Kmax:o.rlKmax,criticalGainEstimate:locus.critK}:null,
+  pid:{gains:{Kp:o.pidKp,Ki:o.pidKi,Kd:o.pidKd},overshootPct:clean(pid.overshoot),iae:pid.iae,ise:pid.ise,saturationTime:pid.satTime,finalError:clean(pid.ess),diverged:pid.diverged},
+  fopdtTuning:tune,
+  stateSpace:{A:o.A,B:o.B,C:o.Cv,D:o.D,eigenvalues:state.eig,controllable:state.controllable,observable:state.observable,K:state.K,closedEigenvalues:state.closedEig,Nbar:state.nbar}});
+}
+function download(name,text,type){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));
+ a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},400);
+}
+function flatten(obj,prefix,out){
+ for(const k of Object.keys(obj)){const v=obj[k],key=prefix?prefix+"."+k:k;
+  if(v&&typeof v==="object")flatten(v,key,out);else out.push([key,v===null?"":String(v)]);}
+ return out;
+}
+
+/* ---------- Sabouna AI ---------- */
+const sabHistory=[];
+function sabAdd(text,who){
+ const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+const QUICK=[
+ {ar:"ما هذا المختبر؟",en:"What is this lab?"},
+ {ar:"اشرح استجابة الخطوة",en:"Explain the step response"},
+ {ar:"ما حالة لوحة التحكم؟",en:"What does the dashboard show?"},
+ {ar:"اشرح هوامش الاستقرار",en:"Explain stability margins"},
+ {ar:"حدود النموذج",en:"Model limits"}
+];
+function renderQuick(){
+ $("sabQuick").innerHTML="";
+ QUICK.forEach(q=>{const b=document.createElement("button");b.type="button";
+  b.textContent=isAr()?q.ar:q.en;b.addEventListener("click",()=>sabAsk(b.textContent));
+  $("sabQuick").appendChild(b);});
+}
+function hasWord(q,words){
+ return words.some(w=>{
+  const escW=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  if(/[\u0600-\u06FF]/.test(w)){
+   return new RegExp("(?:^|\\s)(?:[وفبل])?(?:ال)?"+escW+"(?=$|\\s|[؟?.,،:؛!])").test(q);
+  }
+  return new RegExp("\\b"+escW+"\\b","i").test(q);
+ });
+}
+function localAnswer(qRaw){
+ const q=qRaw.toLowerCase().replace(/[\u064B-\u0652\u0670]/g,"");
+ const {step,tf,marg,locus,pid,tune,state,o}=R;
+ if(hasWord(q,["ما اسمك","شنو اسمك","من أنت","منو انت","what is your name","who are you"]))
+  return isAr()?"أنا صابونة AI 🔴 مساعدة LAB 16 من تطوير المطور مرتضى / Developer Mortada."
+               :"I am Sabouna AI 🔴 the LAB 16 assistant, developed by Developer Mortada / المطور مرتضى.";
+ if(hasWord(q,["من صنعك","من طورك","منو طورك","من المطور","who made you","who developed","who is the developer","developer mortada","المطور مرتضى"]))
+  return isAr()?"أنا صابونة AI، مساعدة هذا المختبر. طوّرني المطور مرتضى / Developer Mortada ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS."
+               :"I am Sabouna AI, this lab's assistant. I was developed by Developer Mortada / المطور مرتضى within MURTAZA ENGINEERING & TECHNOLOGY LABS.";
+ if(hasWord(q,["ما هذا المختبر","what is this lab","عن المختبر","about this lab"]))
+  return isAr()?"LAB 16 مختبر أنظمة التحكم والتغذية الراجعة: خطوة درجة ثانية مع CSV، دالة تحويل وRouth، Bode/Nyquist وهوامش، محلّ جذور، PID وضبط FOPDT، وفضاء حالة وAckermann — محسوبة حياً. تجاوز الخطوة الآن "+(step.mp!==null?fmt(step.mp*100,1)+"%":"غير معرّف (ζ خارج 0–1)")+"."
+               :"LAB 16 is the Control Systems & Feedback Lab: second-order step with CSV, transfer function and Routh, Bode/Nyquist margins, root locus, PID with FOPDT tuning, and state space with Ackermann — computed live. Step overshoot now "+(step.mp!==null?fmt(step.mp*100,1)+"%":"undefined (ζ outside 0–1)")+".";
+ if(hasWord(q,["استجابة الخطوة","الخطوة","step response","التجاوز","overshoot","زمن الاستقرار","settling"]))
+  return isAr()?"قسم الخطوة: K="+fmt(o.sK,2)+"، ωn="+fmt(o.sWn,2)+"، ζ="+fmt(o.sZ,2)+" — تجاوز "+(step.mp!==null?fmt(step.mp*100,1)+"%":"—")+"، tp="+(step.tp!==null?fmt(step.tp,2)+" s":"—")+"، استقرار 2% ≈"+(step.ts2!==null?fmt(step.ts2,2)+" s":"—")+". استورد CSV ‏t,y لمقارنة قياسك بـRMSE."
+               :"Step section: K="+fmt(o.sK,2)+", ωn="+fmt(o.sWn,2)+", ζ="+fmt(o.sZ,2)+" — overshoot "+(step.mp!==null?fmt(step.mp*100,1)+"%":"—")+", tp="+(step.tp!==null?fmt(step.tp,2)+" s":"—")+", 2% settling ≈"+(step.ts2!==null?fmt(step.ts2,2)+" s":"—")+". Import a t,y CSV to compare your measurement by RMSE.";
+ if(hasWord(q,["دالة التحويل","transfer function","الأقطاب","poles","routh"]))
+  return tf?(isAr()?"دالة التحويل الحالية: أقطاب "+rootsText(tf.poles)+"، نوع "+tf.type+"، Kv="+fmt(tf.Kv,2)+"، ess منحدر="+fmt(tf.essRamp,3)+"، تغيّرات Routh="+tf.routh.changes+" (أقطاب RHP="+tf.rhp+")."
+               :"Current transfer function: poles "+rootsText(tf.poles)+", type "+tf.type+", Kv="+fmt(tf.Kv,2)+", ramp ess="+fmt(tf.essRamp,3)+", Routh sign changes="+tf.routh.changes+" (RHP poles="+tf.rhp+").")
+           :(isAr()?"معاملات دالة التحويل غير صالحة حالياً — أصلحها في القسم ٢.":"Transfer-function coefficients are currently invalid — fix them in section 2.");
+ if(hasWord(q,["هوامش الاستقرار","هامش","bode","nyquist","gain margin","phase margin","stability margins","margins"]))
+  return marg?(isAr()?"الهوامش الحالية: GM="+(marg.gmDb!==null?fmt(marg.gmDb,1)+" dB":"∞ ضمن المسح")+"، PM="+(marg.pmDeg!==null?fmt(marg.pmDeg,1)+"°":"—")+" عند ωgc="+(marg.wgc?fmt(marg.wgc,2):"—")+"، وأدنى مسافة Nyquist عن −1 هي "+fmt(marg.minDist,3)+"."
+               :"Current margins: GM="+(marg.gmDb!==null?fmt(marg.gmDb,1)+" dB":"∞ within sweep")+", PM="+(marg.pmDeg!==null?fmt(marg.pmDeg,1)+"°":"—")+" at ωgc="+(marg.wgc?fmt(marg.wgc,2):"—")+", minimum Nyquist distance to −1 is "+fmt(marg.minDist,3)+".")
+           :(isAr()?"لا هوامش — معاملات القسم ٢ غير صالحة.":"No margins — section-2 coefficients are invalid.");
+ if(hasWord(q,["محل الجذور","محلّ الجذور","root locus"]))
+  return locus?(isAr()?"محلّ الجذور: أقطاب مفتوحة "+rootsText(locus.openPoles)+"، وكسب حرج تقريبي "+(locus.critK!==null?fmt(locus.critK,1):"لا عبور ضمن النطاق")+" (تقدير مسح)."
+               :"Root locus: open poles "+rootsText(locus.openPoles)+", approximate critical gain "+(locus.critK!==null?fmt(locus.critK,1):"no crossing in range")+" (sweep estimate).")
+           :(isAr()?"معاملات محلّ الجذور غير صالحة.":"Root-locus coefficients are invalid.");
+ if(hasWord(q,["pid","الضبط","tuning","ziegler","imc"]))
+  return isAr()?"PID الحالي Kp/Ki/Kd="+fmt(o.pidKp,2)+"/"+fmt(o.pidKi,2)+"/"+fmt(o.pidKd,2)+" — تجاوز "+fmt(pid.overshoot,1)+"%"+"، IAE="+fmt(pid.iae,2)+"، تشبع "+fmt(pid.satTime,1)+" s."+(tune?" ضبط IMC المقترح: "+fmt(tune.imc.Kp,2)+"/"+fmt(tune.imc.Ki,2)+"/"+fmt(tune.imc.Kd,2)+".":"")
+               :"Current PID Kp/Ki/Kd="+fmt(o.pidKp,2)+"/"+fmt(o.pidKi,2)+"/"+fmt(o.pidKd,2)+" — overshoot "+fmt(pid.overshoot,1)+"%, IAE="+fmt(pid.iae,2)+", saturation "+fmt(pid.satTime,1)+" s."+(tune?" Suggested IMC tuning: "+fmt(tune.imc.Kp,2)+"/"+fmt(tune.imc.Ki,2)+"/"+fmt(tune.imc.Kd,2)+".":"");
+ if(hasWord(q,["فضاء الحالة","state space","ackermann","قابلية التحكم","controllability"]))
+  return isAr()?"فضاء الحالة: قيم ذاتية "+rootsText(state.eig)+"، قابل للتحكم "+(state.controllable?"نعم":"لا")+"، قابل للملاحظة "+(state.observable?"نعم":"لا")+(state.K?"، كسب Ackermann K=["+fmt(state.K[0],2)+", "+fmt(state.K[1],2)+"]":"")+"."
+               :"State space: eigenvalues "+rootsText(state.eig)+", controllable "+(state.controllable?"yes":"no")+", observable "+(state.observable?"yes":"no")+(state.K?", Ackermann K=["+fmt(state.K[0],2)+", "+fmt(state.K[1],2)+"]":"")+".";
+ if(hasWord(q,["لوحة التحكم","dashboard","المؤشرات"]))
+  return isAr()?"اللوحة تعرض 12 مؤشراً حياً: تجاوز خطوة "+(step.mp!==null?fmt(step.mp*100,1)+"%":"—")+"، PM="+(marg&&marg.pmDeg!==null?fmt(marg.pmDeg,1)+"°":"—")+"، كسب حرج "+(locus&&locus.critK!==null?fmt(locus.critK,1):"—")+"، تجاوز PID "+fmt(pid.overshoot,1)+"%."
+               :"The dashboard shows 12 live indicators: step overshoot "+(step.mp!==null?fmt(step.mp*100,1)+"%":"—")+", PM="+(marg&&marg.pmDeg!==null?fmt(marg.pmDeg,1)+"°":"—")+", critical gain "+(locus&&locus.critK!==null?fmt(locus.critK,1):"—")+", PID overshoot "+fmt(pid.overshoot,1)+"%.";
+ if(hasWord(q,["تصدير النتائج","export results","export csv","استيراد csv","import csv"]))
+  return isAr()?"التصدير من أزرار اللوحة (CSV/JSON). الاستيراد: قياس خطوة t,y في القسم ١ — يبقى على جهازك."
+               :"Export from the dashboard buttons (CSV/JSON). Import: a t,y step measurement in section 1 — it stays on your device.";
+ if(hasWord(q,["حدود النموذج","model limits"]))
+  return isAr()?"أهم الحدود: نماذج LTI خطية تعليمية، مقاييس خطوة تحليلية لـ0<ζ<1 فقط، هوامش من مسح محدود، كسب حرج تقدير مسح، قواعد ضبط تجريبية، وAckermann لـ2×2 فقط. التفاصيل في قسم النظرية."
+               :"Key limits: linear LTI teaching models, analytic step metrics only for 0<ζ<1, sweep-limited margins, sweep-estimate critical gain, heuristic tuning rules, Ackermann for 2×2 only. See the theory section.";
+ if(hasWord(q,["كيف أستخدم","طريقة الاستخدام","how to use","how do i use"]))
+  return isAr()?"ابدأ من اللوحة، ثم عدّل مدخلات أي وحدة من الست وستتحدث النتائج والرسوم فوراً. جرّب تغيير ζ، ومعاملات دالة التحويل، ومكاسب PID، وصدّر النتائج من اللوحة."
+               :"Start at the dashboard, then edit any of the six modules' inputs and results/charts update instantly. Try changing ζ, the transfer-function coefficients and PID gains, and export from the dashboard.";
+ return null;
+}
+let sabBusy=false;
+async function sabAsk(text){
+ const q=String(text||"").trim();if(!q)return;
+ if(sabBusy&&!localAnswer(q)){sabAdd(q,"user");
+  sabAdd(isAr()?"صابونة مشغولة بسؤال عام — أعد سؤالك بعد لحظة، أو اسأل عن المختبر وسأجيب فوراً.":"Sabouna is busy with a general question — retry in a moment, or ask about the lab for an instant answer.","bot");return;}
+ const histBefore=sabHistory.slice(-10);
+ sabAdd(q,"user");sabHistory.push({role:"user",content:q});
+ if(sabHistory.length>40)sabHistory.splice(0,sabHistory.length-40);
+ const local=localAnswer(q);
+ if(local){sabAdd(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+ sabBusy=true;
+ const thinking=sabAdd(isAr()?"صابونة تفكّر…":"Sabouna is thinking…","bot");
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"lab-control-systems",lang:lang,history:histBefore})});
+  const data=await res.json().catch(()=>null);
+  clearTimeout(timer);
+  let reply=null;
+  if(res.ok&&data&&typeof data.reply==="string"&&data.reply.trim())reply=data.reply.trim();
+  else if(data&&typeof data.error==="string"&&data.error.trim())reply=data.error.trim();
+  if(!reply)reply=isAr()?"خدمة صابونة العامة غير متاحة حالياً — اسألني عن هذا المختبر وسأجيب من بياناته الحية."
+                        :"Sabouna's general service is currently unavailable — ask me about this lab and I will answer from its live data.";
+  thinking.textContent=reply;sabHistory.push({role:"assistant",content:reply});
+ }catch(err){
+  thinking.textContent=isAr()?"تعذّر الاتصال بخدمة صابونة العامة حالياً — أسئلة المختبر تعمل محلياً من بياناته الحية."
+                             :"Could not reach Sabouna's general service right now — lab questions work locally from its live data.";
+  sabHistory.push({role:"assistant",content:thinking.textContent});
+ }finally{sabBusy=false;$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;}
+}
+function setLang(l){
+ lang=l;document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=l==="ar"?el.dataset.ar:el.dataset.en;});
+ $("langAr").setAttribute("aria-pressed",l==="ar"?"true":"false");
+ $("langEn").setAttribute("aria-pressed",l==="en"?"true":"false");
+ renderQuick();render();
+}
+function importStepText(text,label,kind){
+ const {rows,skipped}=parseStepCsv(text);
+ if(rows.length<2){csvRows=null;csvLabel="";csvKind="";render();
+  $("stepCsvMsg").innerHTML=warnHtml([{t:isAr()?"لم أجد صفين رقميين صالحين t,y على الأقل (t≥0، حد 5000 صف) — مُسحت البيانات السابقة.":"Could not find at least two valid numeric t,y rows (t≥0, 5000-row cap) — previous data cleared.",cls:"bad"}]);return;}
+ csvRows=rows;csvLabel=label;csvKind=kind||"imported";
+ $("stepCsvMsg").innerHTML=warnHtml([{t:(isAr()?"تم استيراد ":"Imported ")+rows.length+(isAr()?" نقطة":" points")+(skipped?(isAr()?"، وتخطي ":" , skipped ")+skipped+(isAr()?" سطراً غير رقمي/عنوان":" non-numeric/header lines"):"")+" — "+label}]);
+ logEvent((csvKind==="synthetic-sample"?"حُمّلت عيّنة اصطناعية موسومة: ":"استُورد قياس CSV للخطوة: ")+rows.length+" نقطة",(csvKind==="synthetic-sample"?"Loaded labelled synthetic sample: ":"Imported step CSV: ")+rows.length+" points");
+ render();
+}
+function init(){
+ document.querySelectorAll("input,textarea,select").forEach(el=>{
+  if(el.id==="stepCsv"||el.id==="stepFile"||el.id==="sabInput")return;
+  el.addEventListener("input",()=>{if(!window.__renderQueued){window.__renderQueued=true;
+   requestAnimationFrame(()=>{window.__renderQueued=false;render();});}});
+ });
+ $("langAr").addEventListener("click",()=>setLang("ar"));
+ $("langEn").addEventListener("click",()=>setLang("en"));
+ $("exportCsv").addEventListener("click",()=>{
+  const rows=flatten(exportData(),"",[]);
+  const csv="key,value\n"+rows.map(r=>'"'+r[0].replace(/"/g,'""')+'","'+r[1].replace(/"/g,'""')+'"').join("\n");
+  download("lab-control-systems-results.csv",csv,"text/csv");logEvent("صُدّرت النتائج CSV","Exported results CSV");});
+ $("exportJson").addEventListener("click",()=>{
+  download("lab-control-systems-results.json",JSON.stringify(exportData(),null,2),"application/json");
+  logEvent("صُدّرت النتائج JSON","Exported results JSON");});
+ $("stepImport").addEventListener("click",()=>importStepText($("stepCsv").value,isAr()?"لصق يدوي":"pasted"));
+ $("stepFile").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  f.text().then(t=>{$("stepCsv").value=t;importStepText(t,f.name);}).catch(()=>{
+   $("stepCsvMsg").innerHTML=warnHtml([{t:isAr()?"تعذّرت قراءة الملف.":"Could not read the file.",cls:"bad"}]);});});
+ $("stepSample").addEventListener("click",()=>{
+  const o=readInputs();let s="t,y\n";
+  for(let i=0;i<=40;i++){const t=o.sT*i/40;const noise=0.02*Math.sin(i*12.9898)*Math.cos(i*3.7);
+   s+=t.toFixed(3)+","+(modelAt(o.sK,o.sWn,o.sZ,t)+noise).toFixed(4)+"\n";}
+  $("stepCsv").value=s;
+  importStepText(s,"synthetic sample (model + deterministic noise)","synthetic-sample");});
+ $("stepModel").addEventListener("click",()=>{csvRows=null;csvLabel="";csvKind="";$("stepCsvMsg").innerHTML="";render();});
+ /* Sabouna panel + eyes */
+ const btn=$("sabBtn"),panel=$("sabPanel");
+ btn.addEventListener("click",()=>{
+  const open=panel.classList.toggle("open");
+  btn.setAttribute("aria-expanded",open?"true":"false");
+  if(open&&!$("sabMsgs").children.length)
+   sabAdd(isAr()?"مرحباً! أنا صابونة AI 🔴 اسألني عن الاستجابة والأقطاب والهوامش وPID وفضاء الحالة، أو أي سؤال عام."
+                :"Hello! I am Sabouna AI 🔴 Ask me about response, poles, margins, PID and state space, or any general question.","bot");
+  if(open)$("sabInput").focus();
+ });
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&panel.classList.contains("open")){panel.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus();}});
+ $("sabClose").addEventListener("click",()=>{panel.classList.remove("open");btn.setAttribute("aria-expanded","false");btn.focus();});
+ $("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+ document.addEventListener("pointermove",e=>{
+  const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1;
+  const mx=Math.max(-5,Math.min(5,dx/d*5)),my=Math.max(-4,Math.min(4,dy/d*4));
+  btn.querySelectorAll(".pupil").forEach(p=>{p.style.transform="translate("+mx+"px,"+my+"px)";});
+ },{passive:true});
+ const scene=document.querySelector?document.querySelector(".mz-scene"):null,hero=document.querySelector?document.querySelector("header.hero"):null;
+ if(scene&&hero){const dev=hero.querySelector(".dev");hero.insertBefore(scene,dev?dev.nextSibling:hero.firstChild);}
+ setLang(lang);
+ logEvent("فُتح LAB 16 — مختبر أنظمة التحكم والتغذية الراجعة","Opened LAB 16 — Control Systems & Feedback Lab");
+}
+document.addEventListener("DOMContentLoaded",init);
+
+</script>
+<script>
+
+/* ===== MORTADA ANIMATION SYSTEM v2 (MZ-ANIM-V2-ALL) — مشهد بطل حي + جسيمات أمامية ===== */
+(function(){
+"use strict";
+var THEME="network",CAP="LIVE NETWORK · REAL-TIME MOTION";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COL=["#34ffb2","#38e1ff","#8a7dff","#ff5ea8","#ffd166"];
+function mkScene(){
+  var host=document.querySelector("header.hero, .hero, header, nav")||document.querySelector(".wrap,main,.container")||document.body;
+  var d=document.createElement("div");d.className="mz-scene";d.setAttribute("aria-hidden","true");
+  d.innerHTML='<canvas></canvas><div class="mz-cap">'+CAP+'</div>';
+  if(host===document.body||host.classList.contains("wrap")||host.tagName==="MAIN"){host.insertBefore(d,host.firstChild);}
+  else if(host.parentNode){host.parentNode.insertBefore(d,host.nextSibling);}
+  return d.querySelector("canvas");
+}
+var cv=mkScene(),ctx=cv.getContext("2d"),W=0,H=0,t=0,raf=0,running=true;
+var pc=document.createElement("canvas");pc.className="mz-particles";pc.setAttribute("aria-hidden","true");
+document.body.appendChild(pc);var px=pc.getContext("2d"),parts=[];
+function resize(){
+  var r=(cv.parentNode||cv).getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  W=Math.max(r.width,50);H=Math.max(r.height,50);
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pc.width=innerWidth;pc.height=innerHeight;
+  var n=Math.min(46,Math.max(20,Math.round(innerWidth/28)));parts=[];
+  for(var i=0;i<n;i++)parts.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,
+    r:1+Math.random()*2.2,s:.25+Math.random()*.7,c:COL[i%COL.length],p:Math.random()*6.28});
+}
+function glow(x,y,r,c){var g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,"rgba(0,0,0,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();}
+function orbitScene(cx,cy,R){
+  glow(cx,cy,R*1.15,"rgba(56,225,255,.30)");
+  var g=ctx.createRadialGradient(cx-R*.35,cy-R*.4,R*.1,cx,cy,R);
+  g.addColorStop(0,"#7df3ff");g.addColorStop(.55,"#1d7fd6");g.addColorStop(1,"#062a5e");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.283);ctx.fill();
+  ctx.strokeStyle="rgba(190,245,255,.55)";ctx.lineWidth=1;
+  for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(t*.5+i*.63))+.01,R,0,0,6.283);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(cx,cy+i*R*.36,R*Math.cos(i*.36),R*.16,0,0,6.283);ctx.stroke();}
+  for(var k=0;k<4;k++){var rx=R*(1.45+k*.34),ry=rx*.42,tilt=-.42+k*.2;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(tilt);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.75;ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<3;s++){var a=t*(.55-k*.08)+s*2.09+k,sx=Math.cos(a)*rx,sy=Math.sin(a)*ry;
+      ctx.strokeStyle=COL[k];ctx.setLineDash([4,7]);ctx.lineDashOffset=-t*36;ctx.globalAlpha=.65;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+      glow(sx,sy,17,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(sx,sy,3.4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  var pr=(t*46)%(R*1.9);ctx.strokeStyle="rgba(52,255,178,"+(0.75*(1-pr/(R*1.9)))+")";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,R+pr,0,6.283);ctx.stroke();
+}
+function networkScene(cx,cy,R){
+  var N=11,nodes=[];
+  for(var i=0;i<N;i++){var a=t*.22+i*(6.283/N),rr=R*(1.25+((i*37)%10)/16);
+    nodes.push({x:cx+Math.cos(a)*rr*1.55,y:cy+Math.sin(a)*rr*.72,c:COL[i%COL.length]});}
+  glow(cx,cy,R*1.5,"rgba(138,125,255,.34)");
+  nodes.forEach(function(n,i){
+    ctx.strokeStyle="rgba(56,225,255,.4)";ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(n.x,n.y);ctx.stroke();
+    var m=nodes[(i+1)%N];ctx.strokeStyle="rgba(138,125,255,.30)";
+    ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+    var p=((t*.35)+(i*.17))%1;glow(cx+(n.x-cx)*p,cy+(n.y-cy)*p,13,n.c);
+    glow(n.x,n.y,24,n.c);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(n.x,n.y,4,0,6.283);ctx.fill();});
+  glow(cx,cy,44,"rgba(52,255,178,.8)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(cx,cy,11+Math.sin(t*3)*2,0,6.283);ctx.fill();
+}
+function waveScene(cx,cy,R){
+  for(var k=0;k<5;k++){ctx.strokeStyle=COL[k];ctx.lineWidth=2.6-k*.3;ctx.globalAlpha=.95-k*.13;
+    ctx.shadowColor=COL[k];ctx.shadowBlur=13;ctx.beginPath();
+    for(var x=0;x<=W;x+=5){var y=cy+Math.sin(x*.016+t*(1.6+k*.35)+k*1.25)*(26+k*13)*Math.sin(x/W*Math.PI);
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+  for(var i=0;i<26;i++){var bx=(i/25)*W,bh=Math.abs(Math.sin(t*2.4+i*1.7))*(34+((i*53)%46));
+    ctx.fillStyle=COL[i%COL.length];ctx.globalAlpha=.5;
+    ctx.fillRect(bx-3,H-34-bh,6,bh);ctx.globalAlpha=1;}
+}
+function atomScene(cx,cy,R){
+  glow(cx,cy,R*1.4,"rgba(255,94,168,.30)");
+  for(var k=0;k<4;k++){ctx.save();ctx.translate(cx,cy);ctx.rotate(k*Math.PI/4+t*.14);
+    ctx.strokeStyle=COL[k];ctx.globalAlpha=.8;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.ellipse(0,0,R*1.9,R*.68,0,0,6.283);ctx.stroke();ctx.globalAlpha=1;
+    for(var s=0;s<2;s++){var a=t*(1.1+k*.22)+s*Math.PI,ex=Math.cos(a)*R*1.9,ey=Math.sin(a)*R*.68;
+      glow(ex,ey,19,COL[k]);ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex,ey,4,0,6.283);ctx.fill();}
+    ctx.restore();}
+  glow(cx,cy,52,"rgba(255,209,102,.85)");ctx.fillStyle="#fff7e0";
+  ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t*3.4)*3,0,6.283);ctx.fill();
+}
+function circuitScene(cx,cy,R){
+  ctx.lineWidth=2;
+  for(var i=0;i<14;i++){var y=24+i*((H-48)/13),x0=(i%3)*70+16;
+    ctx.strokeStyle=COL[i%COL.length];ctx.globalAlpha=.55;ctx.beginPath();
+    ctx.moveTo(x0,y);ctx.lineTo(cx-R+((i*67)%90),y);ctx.lineTo(cx-R+((i*67)%90),cy+((i%5)-2)*26);
+    ctx.lineTo(cx,cy+((i%5)-2)*26);ctx.stroke();ctx.globalAlpha=1;
+    var p=((t*.5)+(i*.13))%1;glow(x0+(cx-x0)*p,y,12,COL[i%COL.length]);}
+  var s=R*1.05;ctx.save();ctx.translate(cx,cy);
+  ctx.fillStyle="rgba(8,24,48,.92)";ctx.strokeStyle="#38e1ff";ctx.lineWidth=2.4;
+  ctx.shadowColor="#38e1ff";ctx.shadowBlur=26;
+  ctx.beginPath();ctx.roundRect(-s/2,-s/2,s,s,16);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="rgba(52,255,178,.85)";
+  for(var j=0;j<6;j++){var o=-s/2+12+j*(s-24)/5;
+    ctx.beginPath();ctx.moveTo(o,-s/2);ctx.lineTo(o,-s/2-20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(o,s/2);ctx.lineTo(o,s/2+20);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s/2,o);ctx.lineTo(-s/2-20,o);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(s/2,o);ctx.lineTo(s/2+20,o);ctx.stroke();}
+  glow(0,0,s*.62,"rgba(52,255,178,.55)");ctx.fillStyle="#eafff5";
+  ctx.beginPath();ctx.arc(0,0,13+Math.sin(t*3.2)*3,0,6.283);ctx.fill();ctx.restore();
+}
+function codeScene(cx,cy,R){
+  ctx.font="700 17px monospace";ctx.textAlign="center";
+  var glyphs="01<>{}[]();=+-*/#@$%";
+  for(var i=0;i<Math.floor(W/34);i++){var x=20+i*34,sp=44+((i*71)%70),off=(t*sp+i*97)%(H+160);
+    for(var j=0;j<7;j++){var y=off-j*24;if(y<8||y>H-8)continue;
+      ctx.fillStyle=COL[(i+j)%COL.length];ctx.globalAlpha=1-j*.13;
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=j===0?14:0;
+      ctx.fillText(glyphs[(i*7+j+Math.floor(t*2))%glyphs.length],x,y);}}
+  ctx.shadowBlur=0;ctx.globalAlpha=1;glow(cx,cy,R*1.2,"rgba(52,255,178,.26)");
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var cx=W/2,cy=H/2-8,R=Math.min(W,H)*.27;
+  ({orbit:orbitScene,network:networkScene,wave:waveScene,atom:atomScene,
+    circuit:circuitScene,code:codeScene}[THEME]||networkScene)(cx,cy,R);
+  px.clearRect(0,0,innerWidth,innerHeight);
+  parts.forEach(function(p){p.y-=p.s;p.x+=Math.sin(t*1.4+p.p)*.35;
+    if(p.y<-6){p.y=innerHeight+6;p.x=Math.random()*innerWidth;}
+    px.globalAlpha=.55+.45*Math.sin(t*2.6+p.p);px.fillStyle=p.c;
+    px.shadowColor=p.c;px.shadowBlur=9;
+    px.beginPath();px.arc(p.x,p.y,p.r,0,6.283);px.fill();});
+  px.globalAlpha=1;px.shadowBlur=0;
+}
+function loop(){if(!running)return;t+=.016;draw();raf=requestAnimationFrame(loop);}
+resize();addEventListener("resize",function(){resize();if(reduced)draw();});
+if(reduced){t=1.2;draw();}
+else{loop();
+  document.addEventListener("visibilitychange",function(){
+    running=!document.hidden;if(running)loop();else cancelAnimationFrame(raf);});}
+})();
+
+</script>
+</body>
+</html>

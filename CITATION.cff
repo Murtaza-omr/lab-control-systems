@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this lab, please cite it as below."
+title: "LAB 16 — Control Systems & Feedback Lab"
+abstract: "Interactive bilingual university lab (MURTAZA ENGINEERING & TECHNOLOGY LABS): second-order step response with measured-CSV comparison, transfer functions with Durand-Kerner poles and Routh-Hurwitz, Bode/Nyquist stability margins, root locus with bisection-refined critical gain, PID simulation with delay/saturation/anti-windup and FOPDT tuning rules, and 2x2 state space with controllability/observability and Ackermann pole placement. All values computed live with documented LTI model limits."
+type: software
+authors:
+  - name: "Mortada"
+    alias: "Developer Mortada / المطور مرتضى"
+version: "1.0.0"
+date-released: "2026-12-25"
+url: "https://murtaza-omr.github.io/lab-control-systems/"
+repository-code: "https://github.com/Murtaza-omr/lab-control-systems"
+license: MIT
+keywords:
+  - control systems
+  - feedback
+  - PID
+  - Bode
+  - Nyquist
+  - root locus
+  - Routh-Hurwitz
+  - state space
